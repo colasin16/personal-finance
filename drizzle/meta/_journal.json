@@ -71,6 +71,13 @@
       "when": 1794409975084,
       "tag": "0009_bank_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794739342740,
+      "tag": "0010_account_balances",
+      "breakpoints": true
     }
   ]
 }

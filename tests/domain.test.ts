@@ -15,7 +15,7 @@ import { budgetStatus, effectiveBudgets, monthPace, planBudgetChange, suggestBud
 import { DEFAULT_PAGE_SIZE, pageRange, parsePageSize } from "@/lib/pagination";
 import { decryptBytes, encryptBytes, isEncrypted } from "@/lib/crypto";
 import { EncryptedFileStorage } from "@/lib/services/storage";
-import { bankFingerprints, coveredByBank, decimalToCents, dueReminder, matchBankId, minSyncFrom, syncWindow, toBankRow, type BankRow, type ProviderTransaction } from "@/lib/domain/bank-sync";
+import { bankFingerprints, coveredByBank, decimalToCents, deriveBalances, dueReminder, matchBankId, minSyncFrom, syncWindow, toBankRow, type BankRow, type ProviderTransaction } from "@/lib/domain/bank-sync";
 import { isMonthParam, monthBounds, monthSlots, needsAttention, shiftMonth } from "@/lib/statement-months";
 
 describe("parseAmount", () => {
@@ -732,5 +732,17 @@ describe("bank sync", () => {
     expect(coveredByBank("2026-10-31", { syncFrom: "2026-11-01", bankRange: null })).toBe(false);
     expect(coveredByBank("2026-10-15", { syncFrom: null, bankRange: { min: "2026-10-10", max: "2026-10-20" } })).toBe(true);
     expect(coveredByBank("2026-10-21", { syncFrom: null, bankRange: { min: "2026-10-10", max: "2026-10-20" } })).toBe(false);
+  });
+
+  it("works out running balances from the balance the bank reports", () => {
+    const row = (id: string, bookedAt: string, amountCents: number, balanceAfterCents: number | null = null, balanceDerived = false) => ({ id, bookedAt, amountCents, balanceAfterCents, balanceDerived });
+    const rows = [row("a", "2026-11-01", -1_000), row("b", "2026-11-02", 5_000), row("c", "2026-11-03", -2_000), row("d", "2026-11-05", -500)];
+    // Anchored at the end of Nov 3rd: backwards for earlier rows, forwards for the later one.
+    expect(deriveBalances(rows, { cents: 10_000, date: "2026-11-03" })).toEqual(
+      new Map([["a", 7_000], ["b", 12_000], ["c", 10_000], ["d", 9_500]]),
+    );
+    // A balance the bank sent is kept and restarts the count; derived ones are only rewritten when they change.
+    const mixed = [row("a", "2026-11-01", -1_000, 7_000, true), row("b", "2026-11-02", 5_000, 20_000), row("c", "2026-11-03", -2_000, 18_000, true)];
+    expect(deriveBalances(mixed, { cents: 18_000, date: "2026-11-11" })).toEqual(new Map([["a", 15_000]]));
   });
 });

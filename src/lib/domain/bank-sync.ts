@@ -156,3 +156,34 @@ export function coveredByBank(bookedAt: string, cover: { syncFrom: string | null
   if (cover.syncFrom && bookedAt >= cover.syncFrom) return true;
   return !!cover.bankRange && bookedAt >= cover.bankRange.min && bookedAt <= cover.bankRange.max;
 }
+
+export type BalanceRow = { id: string; bookedAt: string; amountCents: number; balanceAfterCents: number | null; balanceDerived: boolean };
+
+/**
+ * Running balances for bank-synced rows that came without one, worked out from the balance the bank reports for the
+ * end of `anchor.date`: backwards through earlier rows and forwards through later ones. A balance the bank did send
+ * with a row restarts the count from there. `rows` must be in booking order; returns only the values that change.
+ */
+export function deriveBalances(rows: BalanceRow[], anchor: { cents: number; date: string }): Map<string, number> {
+  const given = (r: BalanceRow) => r.balanceAfterCents !== null && !r.balanceDerived;
+  const values: number[] = [];
+  const split = rows.findLastIndex((r) => r.bookedAt <= anchor.date);
+  let running = anchor.cents;
+  for (let i = split; i >= 0; i--) {
+    const row = rows[i]!;
+    if (given(row)) running = row.balanceAfterCents!;
+    values[i] = running;
+    running -= row.amountCents;
+  }
+  running = anchor.cents;
+  for (let i = split + 1; i < rows.length; i++) {
+    const row = rows[i]!;
+    running = given(row) ? row.balanceAfterCents! : running + row.amountCents;
+    values[i] = running;
+  }
+  const changes = new Map<string, number>();
+  rows.forEach((row, i) => {
+    if (!given(row) && row.balanceAfterCents !== values[i]) changes.set(row.id, values[i]!);
+  });
+  return changes;
+}

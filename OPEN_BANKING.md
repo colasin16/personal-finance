@@ -19,7 +19,8 @@ Differences from the plan below:
 - No `pnpm bank-sync` script; open `/api/cron/bank-sync` locally instead (no secret needed outside production).
 - PDF statements keep their balance check on all rows; rows dropped by the cutover are only left out of the insert.
 - The PDF cutover also skips rows inside the date range bank sync already filled, even after a disconnect.
-- Not built yet (see BACKLOG §5): balance-mismatch flag, an expiry count in Issues, the Accounts page badge, revoking on user or household deletion.
+- Balances: each sync stores the bank's reported balance per account and day in `account_balances`, and fills `balance_after_cents` on bank-synced rows that came without one by working from that balance (`deriveBalances`, flagged `balance_derived`). This is the only field sync writes on existing rows, and only on bank-synced ones; statement rows are never touched. The dashboard net worth and the Accounts page read both.
+- Not built yet (see BACKLOG §5): balance-mismatch flag (PDF closing balance vs bank), an expiry count in Issues, the Accounts page badge, revoking on user or household deletion.
 
 ## Decisions
 

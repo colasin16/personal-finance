@@ -4,6 +4,7 @@ import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, lte,
 import type { Db } from "@/lib/db";
 import {
   accountOwners,
+  accountBalances,
   accounts,
   banks,
   categories,
@@ -54,9 +55,19 @@ export async function getVisibleAccounts(db: Db, householdId: string, userId: st
       bookedAt: transactions.bookedAt,
     })
     .from(transactions)
-    .where(inArray(transactions.accountId, ids))
-    .orderBy(transactions.accountId, desc(transactions.bookedAt), desc(transactions.position));
-  const balanceBy = new Map(balances.map((b) => [b.accountId, b]));
+    .where(and(inArray(transactions.accountId, ids), isNotNull(transactions.balanceAfterCents)))
+    .orderBy(transactions.accountId, desc(transactions.bookedAt), desc(transactions.position), desc(transactions.id));
+  const balanceBy = new Map(balances.map((b) => [b.accountId, { balanceCents: b.balanceCents, bookedAt: b.bookedAt }]));
+  // The balance the bank reported during a sync wins when it's at least as recent as the last transaction's.
+  const reported = await db
+    .selectDistinctOn([accountBalances.accountId], { accountId: accountBalances.accountId, balanceCents: accountBalances.balanceCents, date: accountBalances.date })
+    .from(accountBalances)
+    .where(inArray(accountBalances.accountId, ids))
+    .orderBy(accountBalances.accountId, desc(accountBalances.date));
+  for (const b of reported) {
+    const known = balanceBy.get(b.accountId);
+    if (!known || b.date >= known.bookedAt) balanceBy.set(b.accountId, { balanceCents: b.balanceCents, bookedAt: b.date });
+  }
 
   return rows
     .map(({ account, bankName, bankColor }) => {
@@ -180,7 +191,7 @@ export async function getDashboard(db: Db, householdId: string, userId: string, 
         })
         .from(transactions)
         .where(and(inArray(transactions.accountId, [...shareBy.keys()]), isNull(transactions.excludedAt)))
-        .orderBy(asc(transactions.bookedAt), asc(transactions.position))
+        .orderBy(asc(transactions.bookedAt), asc(transactions.position), asc(transactions.id))
     : [];
 
   const latest = txs.length ? parseISO(txs[txs.length - 1]!.bookedAt) : new Date();
@@ -260,6 +271,18 @@ export async function getDashboard(db: Db, householdId: string, userId: string, 
     let byDay = lastBalanceByDay.get(tx.accountId);
     if (!byDay) lastBalanceByDay.set(tx.accountId, (byDay = new Map()));
     byDay.set(tx.bookedAt, tx.balanceAfterCents);
+  }
+  // Balances the bank reported during syncs fill the days without transactions, up to today.
+  const reported = inScope.length
+    ? await db
+        .select({ accountId: accountBalances.accountId, date: accountBalances.date, balanceCents: accountBalances.balanceCents })
+        .from(accountBalances)
+        .where(inArray(accountBalances.accountId, [...shareBy.keys()]))
+    : [];
+  for (const b of reported) {
+    let byDay = lastBalanceByDay.get(b.accountId);
+    if (!byDay) lastBalanceByDay.set(b.accountId, (byDay = new Map()));
+    byDay.set(b.date, b.balanceCents);
   }
   const accountSeries = inScope
     .filter(({ account }) => lastBalanceByDay.has(account.id))

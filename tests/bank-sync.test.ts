@@ -120,6 +120,17 @@ describe("bank sync (PGlite + mock provider)", () => {
     expect(rows.some((r) => r.bookedAt === "2026-10-28" && r.amountCents === 240_000)).toBe(true);
     expect(await statementRows(alexIng)).toEqual(statementRowsBefore);
 
+    // Every synced row gets a running balance that ends at the balance the bank reports, which is also kept per day.
+    const sorted = [...rows].sort((a, b) => a.bookedAt.localeCompare(b.bookedAt) || a.position - b.position || a.id.localeCompare(b.id));
+    const [link] = await db.select().from(schema.bankConnectionAccounts).where(eq(schema.bankConnectionAccounts.accountId, alexIng));
+    const reported = { cents: link!.lastBalanceCents! };
+    expect(sorted.every((r) => r.balanceAfterCents !== null && r.balanceDerived)).toBe(true);
+    expect(sorted.at(-1)!.balanceAfterCents).toBe(reported.cents);
+    sorted.slice(1).forEach((r, i) => expect(r.balanceAfterCents! - sorted[i]!.balanceAfterCents!).toBe(r.amountCents));
+    expect(await db.select().from(schema.accountBalances).where(eq(schema.accountBalances.accountId, alexIng))).toMatchObject([{ date: "2026-11-11", balanceCents: reported.cents }]);
+    expect((await getVisibleAccounts(db, householdId, alex)).find((a) => a.id === alexIng)).toMatchObject({ balanceCents: reported.cents, balanceDate: "2026-11-11" });
+    expect(await asUser(db, eve).select().from(schema.accountBalances)).toEqual([]);
+
     const status = await getBankSyncStatus(db, householdId, alex, NOW);
     expect(status).toMatchObject({ ownActiveIds: [connectionId], stale: [] });
     expect((await getBankSyncStatus(db, householdId, sam, NOW))!.ownActiveIds).toEqual([]);
@@ -140,6 +151,11 @@ describe("bank sync (PGlite + mock provider)", () => {
     expect(after!.excludedAt).not.toBeNull();
     expect(after!.categoryId).toBeNull();
     expect(await statementRows(alexIng)).toEqual(statementRowsBefore);
+    // Balances are worked out again around the newly booked rows, removed ones included (the money still moved).
+    const sorted = (await bankRows(alexIng)).sort((a, b) => a.bookedAt.localeCompare(b.bookedAt) || a.position - b.position || a.id.localeCompare(b.id));
+    const [link] = await db.select().from(schema.bankConnectionAccounts).where(eq(schema.bankConnectionAccounts.accountId, alexIng));
+    expect(sorted.at(-1)!.balanceAfterCents).toBe(link!.lastBalanceCents);
+    sorted.slice(1).forEach((r, i) => expect(r.balanceAfterCents! - sorted[i]!.balanceAfterCents!).toBe(r.amountCents));
   });
 
   it("stops after the daily access limit", async () => {

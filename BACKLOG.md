@@ -72,8 +72,8 @@ Sync our household's bank transactions daily through Enable Banking (PSD2, read-
 Built and tested with the mock provider. Still to do:
 
 - **Phase 0:** create the Enable Banking app, link our accounts, set the env vars and verify each bank (consent length, history depth, `entry_reference`, description quality).
-- **Balance check:** flag an account when the bank balance and the last synced `balanceAfterCents` disagree.
+- **Balance check:** flag an account when its last PDF closing balance plus the synced amounts doesn't reach the balance the bank reports (missing or duplicated rows).
 - **Statements grid:** months after `sync_from` show as "missing" in the statement completeness grid; show them as covered by the bank instead.
-- **Accounts page:** a "Bank sync" badge with the bank's latest balance.
+- **Accounts page:** a "Bank sync" badge (the balance already comes from the bank).
 - **Issues:** count connections that expire soon or have expired.
 - **Deletion:** revoke the Enable Banking session when a user or household is deleted (ties into §3).

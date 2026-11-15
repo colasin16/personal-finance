@@ -207,6 +207,8 @@ export const transactions = pgTable(
     amountCents: cents("amount_cents").notNull(),
     currency: text("currency").notNull().default("EUR"),
     balanceAfterCents: cents("balance_after_cents"),
+    /** The balance was worked out from the balance the bank reports (bank sync), not read from the bank or a statement. */
+    balanceDerived: boolean("balance_derived").notNull().default(false),
     position: integer("position").notNull().default(0),
     categoryId: uuid("category_id").references(() => categories.id, { onDelete: "set null" }),
     categorizedBy: categorizedBy("categorized_by"),
@@ -384,6 +386,23 @@ export const bankSyncRuns = pgTable(
     error: text("error"),
   },
   (t) => [index("bank_sync_runs_connection_idx").on(t.connectionId, t.startedAt)],
+);
+
+/** An account's balance at the end of a day, as the bank reported it during a sync (the latest report of the day wins). */
+export const accountBalances = pgTable(
+  "account_balances",
+  {
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    householdId: uuid("household_id")
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
+    date: date("date").notNull(),
+    balanceCents: cents("balance_cents").notNull(),
+    recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.accountId, t.date] })],
 );
 
 export type User = typeof users.$inferSelect;

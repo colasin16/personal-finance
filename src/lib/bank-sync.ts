@@ -1,8 +1,9 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
-import { and, asc, count, eq, gte, inArray, isNotNull, max, ne } from "drizzle-orm";
+import { and, asc, count, eq, gte, inArray, isNotNull, max, ne, sql } from "drizzle-orm";
 import { decryptText, encryptText, signPayload } from "@/lib/crypto";
 import type { Db } from "@/lib/db";
 import {
+  accountBalances,
   accountOwners,
   accounts,
   bankConnectionAccounts,
@@ -20,6 +21,7 @@ import {
   bankFingerprints,
   consentValidUntil,
   daysLeft,
+  deriveBalances,
   dueReminder,
   isoDate,
   matchBankId,
@@ -302,9 +304,10 @@ export async function canSyncNow(db: Db, connectionId: string, now = new Date())
 }
 
 /**
- * Fetches new booked transactions for every mapped account and inserts them. Never updates or deletes an existing
- * row: dedupe is by fingerprint (`onConflictDoNothing`), only inserted rows are categorized, and transfers are
- * linked automatically only between rows added in this run.
+ * Fetches new booked transactions for every mapped account and inserts them. Never changes what an existing row
+ * says: dedupe is by fingerprint (`onConflictDoNothing`), only inserted rows are categorized, and transfers are
+ * linked automatically only between rows added in this run. The one thing it does fill in is the running balance of
+ * bank-synced rows that came without one (see `recordBalance`); statement rows are never touched.
  */
 export async function syncConnection(
   db: Db,
@@ -346,7 +349,13 @@ export async function syncConnection(
         if ("skip" in row || row.bookedAt < link.syncFrom! || row.bookedAt > today) skipped++;
         else rows.push(row);
       }
-      const dayIndex = new Map<string, number>();
+      // Rows the bank books late land after the ones already stored for that day.
+      const stored = await db
+        .select({ bookedAt: transactions.bookedAt, position: max(transactions.position) })
+        .from(transactions)
+        .where(and(eq(transactions.accountId, accountId), gte(transactions.bookedAt, window.dateFrom)))
+        .groupBy(transactions.bookedAt);
+      const dayIndex = new Map(stored.map((d) => [d.bookedAt, (d.position ?? -1) + 1]));
       const values = bankFingerprints(accountId, rows).map((row) => {
         const position = dayIndex.get(row.bookedAt) ?? 0;
         dayIndex.set(row.bookedAt, position + 1);
@@ -371,6 +380,7 @@ export async function syncConnection(
       insertedIds.push(...inserted.map((r) => r.id));
 
       const balance = await provider.getBalance(uid).catch(() => null);
+      if (balance) await recordBalance(db, { householdId: connection.householdId, accountId }, { cents: balance.cents, date: balance.date ?? today });
       await db
         .update(bankConnectionAccounts)
         .set({
@@ -399,6 +409,37 @@ export async function syncConnection(
       .where(eq(bankConnections.id, connectionId));
     return { status: expired ? "expired" : "error", inserted: insertedIds.length, skipped, error: message };
   }
+}
+
+/**
+ * Stores the balance the bank reported as that day's balance and works out the running balance of the account's
+ * bank-synced rows from it (rows with a balance from the bank keep theirs).
+ */
+async function recordBalance(db: Db, account: { householdId: string; accountId: string }, balance: { cents: number; date: string }) {
+  await db
+    .insert(accountBalances)
+    .values({ ...account, date: balance.date, balanceCents: balance.cents })
+    .onConflictDoUpdate({ target: [accountBalances.accountId, accountBalances.date], set: { balanceCents: balance.cents, recordedAt: sql`now()` } });
+  const rows = await db
+    .select({
+      id: transactions.id,
+      bookedAt: transactions.bookedAt,
+      amountCents: transactions.amountCents,
+      balanceAfterCents: transactions.balanceAfterCents,
+      balanceDerived: transactions.balanceDerived,
+    })
+    .from(transactions)
+    .where(and(eq(transactions.accountId, account.accountId), eq(transactions.source, "bank")))
+    .orderBy(asc(transactions.bookedAt), asc(transactions.position), asc(transactions.id));
+  const changes = [...deriveBalances(rows, balance)];
+  if (!changes.length) return;
+  const list = sql.join(
+    changes.map(([id, cents]) => sql`(${id}::uuid, ${cents}::bigint)`),
+    sql`, `,
+  );
+  await db.execute(
+    sql`update ${transactions} set balance_after_cents = v.cents, balance_derived = true from (values ${list}) as v(id, cents) where ${transactions.id} = v.id`,
+  );
 }
 
 export type ReminderEmail = { to: string; locale: string; bankName: string; days: number; reminder: number; connectionId: string; validUntil: Date };
