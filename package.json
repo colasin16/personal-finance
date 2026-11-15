@@ -61,7 +61,7 @@
     "@storybook/nextjs-vite": "^10.6.5",
     "@tailwindcss/turbopack": "^4",
     "@tailwindcss/vite": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
@@ -77,6 +77,9 @@
     "vite": "^8.3.5",
     "vitest": "^5.0.5"
   },
-  "packageManager": "pnpm@11.7.0",
+  "engines": {
+    "node": "26.x"
+  },
+  "packageManager": "pnpm@12.18.0+sha512.9d7882d5dc82147ecfc4e062aa34834e0ad0296710a1837a1115ae012127d36b7109e321ac1598a1dd0a65597681b1e99917e12ed0d749eae91187943363beb3",
   "type": "module"
 }
