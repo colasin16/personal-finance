@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeftRight,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   FileText,
   History,
   Link2,
@@ -52,12 +54,17 @@ export function TransactionDetail({
   categories,
   onClose,
   onCreateRule,
+  onPrevious,
+  onNext,
 }: {
   tx: TxItem;
   category?: CategoryOption;
   categories: CategoryOption[];
   onClose: () => void;
   onCreateRule: () => void;
+  /** Omitted at the start/end of the list; the arrows are hidden when both are omitted. */
+  onPrevious?: () => void;
+  onNext?: () => void;
 }) {
   const t = useTranslations("transactions.detail");
   const tr = useTranslations("transactions.rule");
@@ -69,6 +76,28 @@ export function TransactionDetail({
   const [history, setHistory] = useState<Change[] | null>(null);
   const [linking, setLinking] = useState(false);
   const [pending, start] = useTransition();
+  // Navigating keeps the dialog mounted, so reset per-transaction state when the transaction changes.
+  const [shownId, setShownId] = useState(tx.id);
+  if (shownId !== tx.id) {
+    setShownId(tx.id);
+    setNotes(tx.notes ?? "");
+    setEditingNotes(false);
+    setHistory(null);
+    setLinking(false);
+  }
+  const hasNav = Boolean(onPrevious || onNext);
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!hasNav || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const target = e.target as HTMLElement;
+    if (target.closest("input, textarea, select, [contenteditable=true], [role=listbox], [role=menu]")) return;
+    if (e.key === "ArrowLeft" && onPrevious) {
+      e.preventDefault();
+      onPrevious();
+    } else if (e.key === "ArrowRight" && onNext) {
+      e.preventDefault();
+      onNext();
+    }
+  };
   const categoryChip = (id: string | null) => {
     const c = id ? categories.find((c) => c.id === id) : undefined;
     if (c) return <CategoryLabel name={c.name} icon={c.icon} color={c.color} className="align-middle" />;
@@ -85,9 +114,33 @@ export function TransactionDetail({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg" onKeyDown={onKeyDown}>
+        {hasNav && (
+          <div className="absolute top-2 right-10 flex gap-1">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("previous")}
+              title={t("previous")}
+              disabled={!onPrevious}
+              onClick={onPrevious}
+            >
+              <ChevronLeft />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("next")}
+              title={t("next")}
+              disabled={!onNext}
+              onClick={onNext}
+            >
+              <ChevronRight />
+            </Button>
+          </div>
+        )}
         <DialogHeader>
-          <DialogTitle className="pr-6">
+          <DialogTitle className={hasNav ? "pr-24" : "pr-6"}>
             {tx.merchant || tx.descriptionRaw}
           </DialogTitle>
           <DialogDescription className="flex min-w-0 items-center gap-1">

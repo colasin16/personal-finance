@@ -41,6 +41,18 @@ export const WithNotes: Story = {
   args: { tx: byId("tx-5"), category: categoryOf("cat-salary") },
 };
 
+/** Opened from a list: arrows (and ←/→ keys) step to the previous/next transaction. */
+export const WithNavigation: Story = {
+  args: { onPrevious: fn(), onNext: fn() },
+  play: async ({ args, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole("button", { name: /next/i }));
+    await expect(args.onNext).toHaveBeenCalledOnce();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(args.onPrevious).toHaveBeenCalledOnce();
+  },
+};
+
 export const LongDescription: Story = {
   args: {
     tx: tx({

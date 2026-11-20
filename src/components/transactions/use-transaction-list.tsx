@@ -42,6 +42,9 @@ export function useTransactionList(rows: TxItem[], categories: CategoryOption[])
       ),
   );
   const catBy = new Map(categories.map((c) => [c.id, c]));
+  // Resolve the open transaction against the live rows so prev/next and its data stay current.
+  const index = detail ? optimistic.findIndex((r) => r.id === detail.id) : -1;
+  const current = index >= 0 ? optimistic[index] : detail;
 
   const setCategory = (ids: string[], categoryId: string | null) =>
     start(async () => {
@@ -126,19 +129,25 @@ export function useTransactionList(rows: TxItem[], categories: CategoryOption[])
           initial={rule}
         />
       )}
-      {detail && (
+      {current && (
         <TransactionDetail
-          tx={detail}
+          tx={current}
           category={
-            detail.categoryId ? catBy.get(detail.categoryId) : undefined
+            current.categoryId ? catBy.get(current.categoryId) : undefined
           }
           categories={categories}
           onClose={() => setDetail(null)}
+          onPrevious={index > 0 ? () => setDetail(optimistic[index - 1]) : undefined}
+          onNext={
+            index >= 0 && index < optimistic.length - 1
+              ? () => setDetail(optimistic[index + 1])
+              : undefined
+          }
           onCreateRule={() => {
             setRule({
               matchType: "merchant",
-              pattern: detail.merchant ?? detail.descriptionRaw,
-              categoryId: detail.categoryId ?? undefined,
+              pattern: current.merchant ?? current.descriptionRaw,
+              categoryId: current.categoryId ?? undefined,
             });
             setDetail(null);
           }}

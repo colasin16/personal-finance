@@ -72,6 +72,8 @@
     "backToNewest": "Volver a los más recientes"
   },
   "detail": {
+    "previous": "Movimiento anterior",
+    "next": "Movimiento siguiente",
     "originalDescription": "Descripción original",
     "notes": "Notas",
     "notesPlaceholder": "p. ej. Cena con amigos — me devolvieron la mitad",
