@@ -459,6 +459,8 @@ export type TransactionFilters = {
   statementId?: string;
   /** Show only removed transactions instead of hiding them. */
   excluded?: boolean;
+  /** A single transaction, removed or not (e.g. one opened from a shared link). */
+  id?: string;
   page?: number;
   pageSize?: number;
   /** Keyset pagination: only rows after this one in list order (replaces `page`). */
@@ -487,7 +489,8 @@ export async function listTransactions(db: Db, householdId: string, visibleIds: 
   if (filters.to) conditions.push(lte(transactions.bookedAt, filters.to));
   if (filters.flagged) conditions.push(eq(transactions.flagged, true));
   if (filters.statementId) conditions.push(eq(transactions.statementId, filters.statementId));
-  conditions.push(filters.excluded ? isNotNull(transactions.excludedAt) : isNull(transactions.excludedAt));
+  if (filters.id) conditions.push(eq(transactions.id, filters.id));
+  else conditions.push(filters.excluded ? isNotNull(transactions.excludedAt) : isNull(transactions.excludedAt));
   if (filters.q) {
     const like = `%${filters.q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
     conditions.push(or(ilike(transactions.descriptionRaw, like), ilike(transactions.merchant, like), ilike(transactions.notes, like)));

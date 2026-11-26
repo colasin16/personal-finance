@@ -42,7 +42,7 @@ import { CategoryLabel, UNCATEGORIZED_COLOR } from "./category-label";
 import type { CategoryOption } from "./category-picker";
 import { LinkTransferPicker } from "./link-transfer-picker";
 import { useFlagReason } from "./source-icon";
-import type { TxItem } from "./tx-item";
+import { DETAIL_PARAM, type TxItem } from "./tx-item";
 
 const DELETED_CATEGORY_COLOR = "#94a3b8";
 
@@ -216,7 +216,7 @@ export function TransactionDetail({
                         className="size-7 shrink-0"
                       >
                         <Link
-                          href={`/transactions?${new URLSearchParams({ account: l.accountId, from: l.bookedAt, to: l.bookedAt })}`}
+                          href={`/transactions?${new URLSearchParams({ account: l.accountId, from: l.bookedAt, to: l.bookedAt, [DETAIL_PARAM]: l.id })}`}
                           aria-label={t("viewLinked")}
                           title={t("viewLinked")}
                           onClick={onClose}

@@ -3,6 +3,9 @@ import type { LinkedTransaction } from "@/lib/queries";
 
 export type AppliedRule = { matchType: "contains" | "regex" | "merchant"; pattern: string; categoryId: string };
 
+/** Search param holding the id of the transaction whose detail dialog is open, so the URL can be shared. */
+export const DETAIL_PARAM = "tx";
+
 export type TxItem = {
   id: string;
   bookedAt: string;

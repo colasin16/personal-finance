@@ -1,6 +1,7 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Loader2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -10,6 +11,7 @@ import { CategoryPicker, type CategoryOption } from "./category-picker";
 import { RuleDialog } from "./rule-dialog";
 import { TransactionDetail } from "./transaction-detail";
 import type { TxItem } from "./tx-item";
+import { DETAIL_PARAM } from "./tx-item";
 
 /**
  * State and actions shared by every transaction list view (table, mobile cards):
@@ -17,15 +19,31 @@ import type { TxItem } from "./tx-item";
  * `rows` come from the server; `append` adds batches loaded on the client (infinite scroll), which are kept
  * in sync locally because a server refresh only re-renders the first batch.
  */
-export function useTransactionList(rows: TxItem[], categories: CategoryOption[]) {
+export function useTransactionList(rows: TxItem[], categories: CategoryOption[], linkedDetail?: TxItem | null) {
   const t = useTranslations("transactions.table");
+  const urlDetailId = useSearchParams().get(DETAIL_PARAM);
   const [loaded, setLoaded] = useState<TxItem[]>([]);
   const serverIds = new Set(rows.map((r) => r.id));
   // A refresh can shift rows into the first batch that were already loaded; show them once.
   const all = [...rows, ...loaded.filter((r) => !serverIds.has(r.id))];
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [rule, setRule] = useState<Partial<RuleInput> | null>(null);
-  const [detail, setDetail] = useState<TxItem | null>(null);
+  // The open transaction lives in the URL (`?tx=`) so it can be shared; `tx` keeps the row it was opened from.
+  const [detail, setDetailState] = useState<{ id: string; tx?: TxItem } | null>(urlDetailId ? { id: urlDetailId } : null);
+  const [seenUrlDetailId, setSeenUrlDetailId] = useState(urlDetailId);
+  if (urlDetailId !== seenUrlDetailId) {
+    // Navigated to a URL with another `?tx=` (e.g. a linked transfer) while this list stayed mounted.
+    setSeenUrlDetailId(urlDetailId);
+    setDetailState(urlDetailId ? { id: urlDetailId } : null);
+  }
+  const setDetail = (tx: TxItem | null) => {
+    setDetailState(tx && { id: tx.id, tx });
+    const url = new URL(window.location.href);
+    if (tx) url.searchParams.set(DETAIL_PARAM, tx.id);
+    else url.searchParams.delete(DETAIL_PARAM);
+    // Without a navigation: the server doesn't need to re-render just because the dialog opened.
+    window.history.replaceState(null, "", url);
+  };
   const [pending, start] = useTransition();
   const [optimistic, setOptimistic] = useOptimistic(
     all,
@@ -44,7 +62,12 @@ export function useTransactionList(rows: TxItem[], categories: CategoryOption[])
   const catBy = new Map(categories.map((c) => [c.id, c]));
   // Resolve the open transaction against the live rows so prev/next and its data stay current.
   const index = detail ? optimistic.findIndex((r) => r.id === detail.id) : -1;
-  const current = index >= 0 ? optimistic[index] : detail;
+  const current =
+    index >= 0
+      ? optimistic[index]
+      : detail && linkedDetail?.id === detail.id
+        ? linkedDetail
+        : (detail?.tx ?? null);
 
   const setCategory = (ids: string[], categoryId: string | null) =>
     start(async () => {

@@ -31,6 +31,7 @@ export function TransactionTable({
   emptyMessage,
   loadMore,
   columnFilters,
+  linkedDetail,
 }: {
   rows: TxItem[];
   categories: CategoryOption[];
@@ -41,10 +42,12 @@ export function TransactionTable({
   loadMore?: LoadMore;
   /** Filter controls rendered next to the Account and Category headers of the desktop table. */
   columnFilters?: { date?: ReactNode; account?: ReactNode; category?: ReactNode };
+  /** The transaction named by `?tx=` in the URL, so its detail opens even when it isn't among `rows`. */
+  linkedDetail?: TxItem | null;
 }) {
   const t = useTranslations("transactions.table");
   const locale = useLocale();
-  const list = useTransactionList(rows, categories);
+  const list = useTransactionList(rows, categories, linkedDetail);
   const { selected } = list;
 
   return (

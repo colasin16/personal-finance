@@ -1,12 +1,13 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { getSystemDb, getUserDb } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { ensureAuthUser, getMembership } from "@/lib/households";
+import { REQUEST_PATH_HEADER, safeNext } from "@/lib/safe-next";
 import { supabaseAuthConfig } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -84,7 +85,10 @@ export const getCurrentUser = cache(async () => {
 
 export async function requireUser() {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) {
+    const path = (await headers()).get(REQUEST_PATH_HEADER);
+    redirect(path && safeNext(path) === path ? `/login?next=${encodeURIComponent(path)}` : "/login");
+  }
   return user;
 }
 

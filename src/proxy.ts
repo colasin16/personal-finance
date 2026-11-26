@@ -1,11 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAuthConfig } from "@/lib/supabase/config";
+import { REQUEST_PATH_HEADER } from "@/lib/safe-next";
 
 /** Refreshes the Supabase session cookies on every request (Server Components can't write cookies). */
 export async function proxy(request: NextRequest) {
+  // Lets the auth guard send signed-out visitors back here after login (e.g. a shared transaction link).
+  request.headers.set(REQUEST_PATH_HEADER, request.nextUrl.pathname + request.nextUrl.search);
   const auth = supabaseAuthConfig();
-  if (!auth) return NextResponse.next();
+  if (!auth) return NextResponse.next({ request });
 
   // Supabase falls back to the Site URL when the requested redirect isn't allow-listed, so the
   // sign-in code can land on any page; hand it to the right auth page instead of dropping it.
