@@ -16,6 +16,7 @@ import {
   Pencil,
   StickyNote,
   Wand2,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -31,6 +32,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -114,33 +116,41 @@ export function TransactionDetail({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-lg" onKeyDown={onKeyDown}>
+      <DialogContent className="sm:max-w-lg" onKeyDown={onKeyDown} showCloseButton={!hasNav}>
         {hasNav && (
-          <div className="absolute top-2 right-10 flex gap-1">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t("previous")}
-              title={t("previous")}
-              disabled={!onPrevious}
-              onClick={onPrevious}
-            >
-              <ChevronLeft />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t("next")}
-              title={t("next")}
-              disabled={!onNext}
-              onClick={onNext}
-            >
-              <ChevronRight />
-            </Button>
+          // Its own row so long titles never run into the buttons; arrows and close sit apart to avoid misclicks.
+          <div className="-mx-2 -mt-2 -mb-2 flex items-center justify-between">
+            <div className="flex gap-1">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t("previous")}
+                title={t("previous")}
+                disabled={!onPrevious}
+                onClick={onPrevious}
+              >
+                <ChevronLeft />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t("next")}
+                title={t("next")}
+                disabled={!onNext}
+                onClick={onNext}
+              >
+                <ChevronRight />
+              </Button>
+            </div>
+            <DialogClose asChild>
+              <Button variant="ghost" size="icon-sm" aria-label={tc("actions.close")} title={tc("actions.close")}>
+                <X />
+              </Button>
+            </DialogClose>
           </div>
         )}
         <DialogHeader>
-          <DialogTitle className={hasNav ? "pr-24" : "pr-6"}>
+          <DialogTitle>
             {tx.merchant || tx.descriptionRaw}
           </DialogTitle>
           <DialogDescription className="flex min-w-0 items-center gap-1">
