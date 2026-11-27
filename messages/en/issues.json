@@ -28,6 +28,7 @@
     "lowConfidence": "Low confidence",
     "remember": "Remember for future statements",
     "chooseCategory": "Choose category",
+    "openTransaction": "Open transaction in a new tab",
     "categorized": "{count, plural, one {# transaction categorized} other {# transactions categorized}}",
     "categorizedWithRule": "{count, plural, one {# transaction categorized · rule saved} other {# transactions categorized · rule saved}}"
   },

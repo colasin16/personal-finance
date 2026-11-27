@@ -28,6 +28,7 @@
     "lowConfidence": "Confianza baja",
     "remember": "Recordar para próximos extractos",
     "chooseCategory": "Elegir categoría",
+    "openTransaction": "Abrir movimiento en una pestaña nueva",
     "categorized": "{count, plural, one {# movimiento categorizado} other {# movimientos categorizados}}",
     "categorizedWithRule": "{count, plural, one {# movimiento categorizado · regla guardada} other {# movimientos categorizados · regla guardada}}"
   },

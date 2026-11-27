@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertTriangle, ChevronDown, Loader2, X } from "lucide-react";
+import { AlertTriangle, ChevronDown, ExternalLink, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { categorizeMerchantAction, dismissSuggestionAction } from "@/lib/actions/transactions";
 import { FLAG_CODES, formatDate } from "@/lib/labels";
@@ -13,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CategoryPicker, type CategoryOption } from "@/components/transactions/category-picker";
+import { DETAIL_PARAM } from "@/components/transactions/tx-item";
 
 export type UncategorizedRow = { id: string; bookedAt: string; amountCents: number; account: AccountRefData; reason: string | null; description: string };
 const isFlagCode = (s: string): s is (typeof FLAG_CODES)[number] => FLAG_CODES.includes(s as (typeof FLAG_CODES)[number]);
@@ -97,7 +99,20 @@ export function MerchantGroupCard({
                   <AccountRef account={r.account} className="min-w-0" />
                 </p>
               </div>
-              <Money cents={r.amountCents} colored className="shrink-0 text-sm font-medium" />
+              <div className="flex shrink-0 items-center gap-1">
+                <Money cents={r.amountCents} colored className="text-sm font-medium" />
+                <Button asChild variant="ghost" size="icon" className="-mr-1.5 size-7 text-muted-foreground">
+                  <Link
+                    href={`/transactions?${new URLSearchParams({ [DETAIL_PARAM]: r.id })}`}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={t("openTransaction")}
+                    title={t("openTransaction")}
+                  >
+                    <ExternalLink />
+                  </Link>
+                </Button>
+              </div>
             </li>
           ))}
         </ul>
