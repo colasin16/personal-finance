@@ -1,5 +1,16 @@
 {
   "title": "Settings",
+  "profile": {
+    "title": "Profile",
+    "description": "Your photo shows next to your name wherever the app refers to you, for everyone in the household.",
+    "upload": "Upload photo",
+    "change": "Change photo",
+    "remove": "Remove photo",
+    "hint": "JPEG, PNG or WebP. It's cropped to a square.",
+    "updated": "Photo updated",
+    "removed": "Photo removed",
+    "unreadable": "We couldn't read that image. Try another one."
+  },
   "household": {
     "title": "Household",
     "description": "Everyone in the household sees shared accounts and non-private personal accounts.",

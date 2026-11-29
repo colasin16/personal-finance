@@ -10,7 +10,6 @@ import {
   Pencil,
   Plus,
   RefreshCw,
-  Users,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -23,6 +22,7 @@ import {
 } from "@/components/accounts/account-dialog";
 import { Money } from "@/components/money";
 import { Badge } from "@/components/ui/badge";
+import { AvatarStack, UserAvatar } from "@/components/users/user-avatar";
 import { BankLogo } from "@/components/brand/bank-logo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -89,6 +89,8 @@ export function AccountsView({
     },
     ...members.map((m) => ({
       key: m.id,
+      userId: m.id as string | undefined,
+      name: m.displayName,
       title:
         m.id === currentUserId
           ? t("groups.yours")
@@ -189,8 +191,8 @@ export function AccountsView({
         </div>
         <div className="flex flex-wrap gap-1.5">
           {a.isShared && (
-            <Badge variant="secondary" className="gap-1">
-              <Users className="size-3" />
+            <Badge variant="secondary" className="gap-1.5 pl-1">
+              <AvatarStack people={a.owners.map((o) => ({ userId: o.userId, name: o.displayName }))} size="xs" />
               {a.owners
                 .map((o) => `${o.displayName} ${o.sharePct}%`)
                 .join(" · ")}
@@ -230,7 +232,8 @@ export function AccountsView({
       ) : (
         groups.map((g) => (
           <section key={g.key} className="space-y-3">
-            <h2 className="text-sm font-medium text-muted-foreground">
+            <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              {"userId" in g && g.userId && <UserAvatar userId={g.userId} name={g.name} size="sm" />}
               {g.title}
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

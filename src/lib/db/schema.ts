@@ -46,6 +46,10 @@ export const users = pgTable("users", {
   displayName: text("display_name").notNull(),
   /** Language for emails; the UI follows the `locale` cookie. */
   locale: text("locale").notNull().default("en"),
+  /** Storage key of the profile photo (see /api/avatars/[userId]); null shows initials. */
+  avatarPath: text("avatar_path"),
+  /** When the photo last changed, to bust browser caches. */
+  avatarUpdatedAt: timestamp("avatar_updated_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 

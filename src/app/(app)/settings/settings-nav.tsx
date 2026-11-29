@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Info, Tags, Users, WandSparkles } from "lucide-react";
+import { Info, Tags, UserRound, Users, WandSparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const SETTINGS_SECTIONS = [
+  { href: "/settings/profile", key: "profile", icon: UserRound },
   { href: "/settings/household", key: "household", icon: Users },
   { href: "/settings/categories", key: "categories", icon: Tags },
   { href: "/settings/rules", key: "rules", icon: WandSparkles },

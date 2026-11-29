@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { UserAvatar } from "@/components/users/user-avatar";
 import {
   Popover,
   PopoverContent,
@@ -293,6 +294,7 @@ export function AccountDialog({
                       htmlFor={`owner-${m.id}`}
                       className="flex-1 font-normal"
                     >
+                      <UserAvatar userId={m.id} name={m.displayName} size="sm" />
                       {m.displayName}
                       {m.id === currentUserId && (
                         <span className="text-muted-foreground">
