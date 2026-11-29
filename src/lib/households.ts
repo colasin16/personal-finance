@@ -63,7 +63,7 @@ export async function getMembership(db: Db, userId: string) {
 
 export async function getMembers(db: Db, householdId: string) {
   return db
-    .select({ id: users.id, email: users.email, displayName: users.displayName, role: householdMembers.role })
+    .select({ id: users.id, email: users.email, displayName: users.displayName, avatarUpdatedAt: users.avatarUpdatedAt, role: householdMembers.role })
     .from(householdMembers)
     .innerJoin(users, eq(users.id, householdMembers.userId))
     .where(eq(householdMembers.householdId, householdId))

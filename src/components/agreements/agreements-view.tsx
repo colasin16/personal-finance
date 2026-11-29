@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { UserAvatar } from "@/components/users/user-avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +22,9 @@ export type AgreementItem = {
   title: string;
   body: string;
   category: { id: string; name: string; icon: string; color: string } | null;
+  createdBy: string | null;
   createdByName: string | null;
+  updatedBy: string | null;
   updatedByName: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -120,7 +123,12 @@ function AgreementCard({ agreement: a, highlighted, onEdit, onDelete }: { agreem
         {a.body && <p className="text-sm break-words whitespace-pre-line">{a.body}</p>}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
           {a.category ? <CategoryLabel name={a.category.name} icon={a.category.icon} color={a.category.color} /> : <span />}
-          <p className="text-xs text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <UserAvatar
+              userId={edited ? a.updatedBy : a.createdBy}
+              name={name(edited ? a.updatedByName : a.createdByName)}
+              size="xs"
+            />
             {edited
               ? t("card.edited", { name: name(a.updatedByName), date: date(a.updatedAt) })
               : t("card.added", { name: name(a.createdByName), date: date(a.createdAt) })}

@@ -1,5 +1,16 @@
 {
   "title": "Ajustes",
+  "profile": {
+    "title": "Perfil",
+    "description": "Tu foto aparece junto a tu nombre allí donde la app se refiere a ti, para todo el hogar.",
+    "upload": "Subir foto",
+    "change": "Cambiar foto",
+    "remove": "Quitar foto",
+    "hint": "JPEG, PNG o WebP. Se recorta en cuadrado.",
+    "updated": "Foto actualizada",
+    "removed": "Foto eliminada",
+    "unreadable": "No hemos podido leer esa imagen. Prueba con otra."
+  },
   "household": {
     "title": "Hogar",
     "description": "Todos los miembros del hogar ven las cuentas compartidas y las cuentas personales que no son privadas.",
