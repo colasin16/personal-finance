@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Info } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { listCategoryAgreements } from "@/lib/agreements";
 import { getBankSyncStatus } from "@/lib/bank-sync";
 import { getBudgetMonth } from "@/lib/budgets";
 import { formatMonth } from "@/lib/labels";
@@ -27,7 +28,11 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
   const month = isMonthParam(params.month) ? params.month : currentMonth;
   const { db, user, household } = await requireContext();
   const [locale, t] = await Promise.all([getLocale(), getTranslations("budgets")]);
-  const [data, bankSync] = await Promise.all([getBudgetMonth(db, household.id, user.id, month, today, locale), getBankSyncStatus(db, household.id, user.id)]);
+  const [data, bankSync, agreements] = await Promise.all([
+    getBudgetMonth(db, household.id, user.id, month, today, locale),
+    getBankSyncStatus(db, household.id, user.id),
+    listCategoryAgreements(db, household.id),
+  ]);
   const monthLabel = formatMonth(month, "long", locale);
 
   return (
@@ -60,6 +65,7 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
           categories: data.categories,
           uncategorized: data.uncategorized,
           otherSpending: data.otherSpending,
+          agreements,
         }}
       />
     </>

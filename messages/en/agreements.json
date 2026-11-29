@@ -1,0 +1,42 @@
+{
+  "title": "Agreements",
+  "description": "What you've agreed together about spending, to check before buying something.",
+  "add": "New agreement",
+  "empty": {
+    "title": "No agreements yet",
+    "description": "Write down what you decide together, like “Magic cards once a month, counted as Leisure”. Link a category to see the agreement next to its budget and transactions."
+  },
+  "card": {
+    "actions": "Agreement actions",
+    "added": "Added by {name} on {date}",
+    "edited": "Edited by {name} on {date}",
+    "formerMember": "a former member"
+  },
+  "dialog": {
+    "addTitle": "New agreement",
+    "editTitle": "Edit agreement",
+    "description": "Everyone in the household can see and change agreements.",
+    "title": "Agreement",
+    "titlePlaceholder": "Magic cards once a month",
+    "body": "Details",
+    "bodyPlaceholder": "Up to €30, counted as Leisure. Skip it in months we're over the Leisure budget.",
+    "optional": "(optional)",
+    "category": "Category",
+    "categoryHint": "Shows the agreement next to the category's budget and transactions.",
+    "noCategory": "No category"
+  },
+  "delete": {
+    "title": "Delete this agreement?",
+    "description": "“{title}” will be removed for everyone in the household."
+  },
+  "toasts": {
+    "added": "Agreement added",
+    "updated": "Agreement updated",
+    "deleted": "Agreement deleted"
+  },
+  "linked": {
+    "title": "Your agreements",
+    "count": "{count, plural, one {# agreement} other {# agreements}}",
+    "viewAll": "See all agreements"
+  }
+}

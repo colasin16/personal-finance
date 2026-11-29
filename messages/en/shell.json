@@ -4,6 +4,7 @@
     "import": "Import",
     "transactions": "Transactions",
     "budgets": "Budgets",
+    "agreements": "Agreements",
     "issues": "Issues",
     "accounts": "Accounts",
     "settings": "Settings"

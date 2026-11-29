@@ -2,13 +2,14 @@
 
 import { useMemo, useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
-import { ChevronDown, PiggyBank, Plus, Sparkles } from "lucide-react";
+import { ChevronDown, Handshake, PiggyBank, Plus, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { setBudgetAction, setBudgetsAction } from "@/lib/actions/budgets";
 import { budgetStatus } from "@/lib/domain/budgets";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import type { AgreementSummary } from "@/components/agreements/agreement-callout";
 import { Money } from "@/components/money";
 import { useAmountsVisibility } from "@/components/privacy/amounts-visibility";
 import { UNCATEGORIZED_COLOR } from "@/components/transactions/category-label";
@@ -31,6 +32,8 @@ export type BudgetsViewData = {
   categories: BudgetCategory[];
   uncategorized: { cents: number; count: number };
   otherSpending: number;
+  /** Agreements linked to a category. */
+  agreements: AgreementSummary[];
 };
 
 type Change = { categoryId: string; amountCents: number };
@@ -39,6 +42,11 @@ export function BudgetsView({ data }: { data: BudgetsViewData }) {
   const t = useTranslations("budgets");
   const [, startTransition] = useTransition();
   const [editing, setEditing] = useState<BudgetCategory | null>(null);
+  const agreementsByCategory = useMemo(() => {
+    const map = new Map<string, AgreementSummary[]>();
+    for (const a of data.agreements) if (a.categoryId) map.set(a.categoryId, [...(map.get(a.categoryId) ?? []), a]);
+    return map;
+  }, [data.agreements]);
   const [suggesting, setSuggesting] = useState(false);
   const [showOthers, setShowOthers] = useState(false);
 
@@ -87,7 +95,7 @@ export function BudgetsView({ data }: { data: BudgetsViewData }) {
               <ul className="-mx-3 space-y-1">
                 {budgeted.map((c) => (
                   <li key={c.id}>
-                    <BudgetRow category={c} pace={data.pace?.fraction} onEdit={() => setEditing(c)} />
+                    <BudgetRow category={c} pace={data.pace?.fraction} agreements={agreementsByCategory.get(c.id)} onEdit={() => setEditing(c)} />
                   </li>
                 ))}
               </ul>
@@ -113,7 +121,7 @@ export function BudgetsView({ data }: { data: BudgetsViewData }) {
           <ul className="-mx-3">
             {unbudgeted.map((c) => (
               <li key={c.id}>
-                <UnbudgetedRow category={c} onEdit={() => setEditing(c)} />
+                <UnbudgetedRow category={c} agreements={agreementsByCategory.get(c.id)} onEdit={() => setEditing(c)} />
               </li>
             ))}
             {data.uncategorized.cents > 0 && (
@@ -133,7 +141,7 @@ export function BudgetsView({ data }: { data: BudgetsViewData }) {
                 <ul className="-mx-3 mt-1">
                   {others.map((c) => (
                     <li key={c.id}>
-                      <UnbudgetedRow category={c} onEdit={() => setEditing(c)} />
+                      <UnbudgetedRow category={c} agreements={agreementsByCategory.get(c.id)} onEdit={() => setEditing(c)} />
                     </li>
                   ))}
                 </ul>
@@ -145,6 +153,7 @@ export function BudgetsView({ data }: { data: BudgetsViewData }) {
 
       <BudgetEditor
         category={editing}
+        agreements={(editing && agreementsByCategory.get(editing.id)) ?? []}
         monthLabel={data.monthLabel}
         averageMonths={data.averageMonths}
         transactionsHref={transactionsHref}
@@ -261,7 +270,19 @@ function Figure({ label, cents, className }: { label: string; cents: number; cla
 
 const ROW = "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
 
-function BudgetRow({ category: c, pace, onEdit }: { category: BudgetCategory; pace?: number; onEdit: () => void }) {
+/** Non-interactive hint that a category has agreements (rows are buttons, so no links inside). */
+function AgreementsHint({ agreements }: { agreements?: AgreementSummary[] }) {
+  const t = useTranslations("agreements.linked");
+  if (!agreements?.length) return null;
+  return (
+    <span className="flex min-w-0 items-center gap-1 text-xs text-sky-800 dark:text-sky-300">
+      <Handshake className="size-3.5 shrink-0" />
+      <span className="truncate">{agreements.length === 1 ? agreements[0].title : t("count", { count: agreements.length })}</span>
+    </span>
+  );
+}
+
+function BudgetRow({ category: c, pace, agreements, onEdit }: { category: BudgetCategory; pace?: number; agreements?: AgreementSummary[]; onEdit: () => void }) {
   const t = useTranslations("budgets.list");
   const { hidden } = useAmountsVisibility();
   const status = budgetStatus(c.spent, c.budget);
@@ -281,12 +302,13 @@ function BudgetRow({ category: c, pace, onEdit }: { category: BudgetCategory; pa
           <span>{t("spentOf", { spent: formatMoney(c.spent, "EUR", { hidden }), budget: formatMoney(c.budget, "EUR", { hidden }) })}</span>
           <span>{Math.round((c.spent / c.budget) * 100)}%</span>
         </span>
+        <AgreementsHint agreements={agreements} />
       </span>
     </button>
   );
 }
 
-function UnbudgetedRow({ category: c, onEdit }: { category: BudgetCategory; onEdit: () => void }) {
+function UnbudgetedRow({ category: c, agreements, onEdit }: { category: BudgetCategory; agreements?: AgreementSummary[]; onEdit: () => void }) {
   const t = useTranslations("budgets.unbudgeted");
   return (
     <div className="flex items-center gap-1">
@@ -295,6 +317,7 @@ function UnbudgetedRow({ category: c, onEdit }: { category: BudgetCategory; onEd
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{c.name}</span>
           {c.count > 0 && <span className="block text-xs text-muted-foreground">{t("transactions", { count: c.count })}</span>}
+          <AgreementsHint agreements={agreements} />
         </span>
         {c.spent > 0 && <Money cents={c.spent} className="text-sm font-medium" />}
       </button>

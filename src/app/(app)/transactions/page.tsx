@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { listCategoryAgreements } from "@/lib/agreements";
 import { encodeTransactionCursor, getCategories, getVisibleAccounts, listTransactions } from "@/lib/queries";
 import { parsePageSize } from "@/lib/pagination";
 import { requireContext } from "@/lib/server/auth";
@@ -28,9 +29,10 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const params = await searchParams;
   const { db, user, household } = await requireContext();
   const [locale, t] = await Promise.all([getLocale(), getTranslations("transactions")]);
-  const [accounts, cats] = await Promise.all([
+  const [accounts, cats, agreements] = await Promise.all([
     getVisibleAccounts(db, household.id, user.id, { includeArchived: true }),
     getCategories(db, household.id, locale),
+    listCategoryAgreements(db, household.id),
   ]);
   const requestedPage = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
   const pageSize = parsePageSize(params.size);
@@ -91,6 +93,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         categories={categoryOptions}
         loadMore={loadMore}
         linkedDetail={linkedDetail}
+        agreements={agreements}
         columnFilters={{
           date: <DateColumnFilter key="date" />,
           account: <AccountColumnFilter key="account" accounts={accountOptions} />,

@@ -1,0 +1,42 @@
+{
+  "title": "Acuerdos",
+  "description": "Lo que habéis acordado sobre los gastos, para consultarlo antes de comprar algo.",
+  "add": "Nuevo acuerdo",
+  "empty": {
+    "title": "Aún no hay acuerdos",
+    "description": "Apunta lo que decidís juntos, como «Cartas de Magic una vez al mes, como Ocio». Vincula una categoría para ver el acuerdo junto a su presupuesto y sus movimientos."
+  },
+  "card": {
+    "actions": "Acciones del acuerdo",
+    "added": "Añadido por {name} el {date}",
+    "edited": "Editado por {name} el {date}",
+    "formerMember": "un antiguo miembro"
+  },
+  "dialog": {
+    "addTitle": "Nuevo acuerdo",
+    "editTitle": "Editar acuerdo",
+    "description": "Todos los miembros del hogar pueden ver y cambiar los acuerdos.",
+    "title": "Acuerdo",
+    "titlePlaceholder": "Cartas de Magic una vez al mes",
+    "body": "Detalles",
+    "bodyPlaceholder": "Hasta 30 €, como Ocio. Nos lo saltamos los meses en que vamos por encima del presupuesto de Ocio.",
+    "optional": "(opcional)",
+    "category": "Categoría",
+    "categoryHint": "Muestra el acuerdo junto al presupuesto y los movimientos de la categoría.",
+    "noCategory": "Sin categoría"
+  },
+  "delete": {
+    "title": "¿Eliminar este acuerdo?",
+    "description": "«{title}» se eliminará para todos los miembros del hogar."
+  },
+  "toasts": {
+    "added": "Acuerdo añadido",
+    "updated": "Acuerdo actualizado",
+    "deleted": "Acuerdo eliminado"
+  },
+  "linked": {
+    "title": "Vuestros acuerdos",
+    "count": "{count, plural, one {# acuerdo} other {# acuerdos}}",
+    "viewAll": "Ver todos los acuerdos"
+  }
+}

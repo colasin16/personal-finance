@@ -1,4 +1,5 @@
 import type accounts from "../../messages/en/accounts.json";
+import type agreements from "../../messages/en/agreements.json";
 import type auth from "../../messages/en/auth.json";
 import type bankSync from "../../messages/en/bankSync.json";
 import type budgets from "../../messages/en/budgets.json";
@@ -26,6 +27,7 @@ type Messages = {
   statements: typeof statements;
   transactions: typeof transactions;
   budgets: typeof budgets;
+  agreements: typeof agreements;
   bankSync: typeof bankSync;
   issues: typeof issues;
   errors: typeof errors;

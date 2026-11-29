@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { setCategoryAction, type RuleInput } from "@/lib/actions/transactions";
+import type { AgreementSummary } from "@/components/agreements/agreement-callout";
 import { Button } from "@/components/ui/button";
 import { CategoryPicker, type CategoryOption } from "./category-picker";
 import { RuleDialog } from "./rule-dialog";
@@ -19,7 +20,7 @@ import { DETAIL_PARAM } from "./tx-item";
  * `rows` come from the server; `append` adds batches loaded on the client (infinite scroll), which are kept
  * in sync locally because a server refresh only re-renders the first batch.
  */
-export function useTransactionList(rows: TxItem[], categories: CategoryOption[], linkedDetail?: TxItem | null) {
+export function useTransactionList(rows: TxItem[], categories: CategoryOption[], linkedDetail?: TxItem | null, agreements: AgreementSummary[] = []) {
   const t = useTranslations("transactions.table");
   const urlDetailId = useSearchParams().get(DETAIL_PARAM);
   const [loaded, setLoaded] = useState<TxItem[]>([]);
@@ -159,6 +160,7 @@ export function useTransactionList(rows: TxItem[], categories: CategoryOption[],
             current.categoryId ? catBy.get(current.categoryId) : undefined
           }
           categories={categories}
+          agreements={current.categoryId ? agreements.filter((a) => a.categoryId === current.categoryId) : []}
           onClose={() => setDetail(null)}
           onPrevious={index > 0 ? () => setDetail(optimistic[index - 1]) : undefined}
           onNext={

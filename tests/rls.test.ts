@@ -4,6 +4,7 @@ import { asUser, createDb, schema, type Db } from "@/lib/db";
 import { ensureDemoHousehold } from "@/lib/dev/demo";
 import { createAccount, createHousehold, createInvite, findOrCreateUser, getMembership, updateAccount } from "@/lib/households";
 import { createStatementFromUpload } from "@/lib/pipeline/upload";
+import { createAgreement, deleteAgreement, listAgreements, listCategoryAgreements, updateAgreement } from "@/lib/agreements";
 import { getBudgetMonth, setBudgets } from "@/lib/budgets";
 import {
   decodeTransactionCursor,
@@ -184,5 +185,26 @@ describe("row level security", () => {
     await expect(
       asUser(db, eve).insert(schema.budgets).values({ householdId: eveHousehold, categoryId: groceries.id, month: "2026-07-01", amountCents: 1 }),
     ).rejects.toThrow();
+  });
+
+  it("lets every household member manage agreements, and only theirs", async () => {
+    const cats = await db.select().from(schema.categories).where(eq(schema.categories.householdId, householdId));
+    const leisure = cats.find((c) => c.kind === "expense")!;
+    const id = await createAgreement(asUser(db, alex), householdId, alex, { title: "Magic once a month", body: "", categoryId: leisure.id });
+    await updateAgreement(asUser(db, sam), householdId, sam, id, { title: "Magic once a month, up to €30", body: "Counts as leisure", categoryId: leisure.id });
+
+    const listed = await listAgreements(asUser(db, alex), householdId);
+    expect(listed).toEqual(await listAgreements(db, householdId));
+    expect(listed.find((a) => a.id === id)).toMatchObject({ title: "Magic once a month, up to €30", category: { id: leisure.id } });
+    expect(await listCategoryAgreements(asUser(db, sam), householdId)).toEqual([{ id, title: "Magic once a month, up to €30", body: "Counts as leisure", categoryId: leisure.id }]);
+
+    expect(await asUser(db, eve).select().from(schema.agreements)).toEqual([]);
+    const eveHousehold = (await getMembership(db, eve))!.household.id;
+    await expect(createAgreement(asUser(db, eve), eveHousehold, eve, { title: "x", body: "", categoryId: leisure.id })).rejects.toThrow("category_not_found");
+    await expect(asUser(db, eve).insert(schema.agreements).values({ householdId: eveHousehold, title: "x", categoryId: leisure.id })).rejects.toThrow();
+    await expect(deleteAgreement(asUser(db, eve), eveHousehold, id)).rejects.toThrow("agreement_not_found");
+
+    await deleteAgreement(asUser(db, sam), householdId, id);
+    expect(await listAgreements(db, householdId)).toEqual([]);
   });
 });

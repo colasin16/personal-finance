@@ -76,3 +76,11 @@ Built and tested with the mock provider. Still to do:
 - **Statements grid:** months after `sync_from` show as "missing" in the statement completeness grid; show them as covered by the bank instead.
 - **Issues:** count connections that expire soon or have expired.
 - **Deletion:** revoke the Enable Banking session when a user or household is deleted (ties into §3).
+
+## 6. Agreement follow-ups
+
+Agreements (`/agreements`) are free text with an optional category. Possible next steps:
+
+- **Agreed by:** each member confirms an agreement, so it's clear it was decided together and not just written down by one person.
+- **Structured limits:** an optional amount and period (e.g. €30 per month), with a warning on the budget row or transaction when it's exceeded.
+- **Revisit date:** an optional "review on" date that surfaces the agreement again (e.g. in Issues) so stale agreements get updated or deleted.

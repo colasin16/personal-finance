@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import type { AgreementSummary } from "@/components/agreements/agreement-callout";
 import { CategoryPicker, type CategoryOption } from "./category-picker";
 import { SourceIcon } from "./source-icon";
 import { TransactionCards, type LoadMore } from "./transaction-card";
@@ -32,6 +33,7 @@ export function TransactionTable({
   loadMore,
   columnFilters,
   linkedDetail,
+  agreements,
 }: {
   rows: TxItem[];
   categories: CategoryOption[];
@@ -44,10 +46,12 @@ export function TransactionTable({
   columnFilters?: { date?: ReactNode; account?: ReactNode; category?: ReactNode };
   /** The transaction named by `?tx=` in the URL, so its detail opens even when it isn't among `rows`. */
   linkedDetail?: TxItem | null;
+  /** Category agreements, shown in the transaction detail. */
+  agreements?: AgreementSummary[];
 }) {
   const t = useTranslations("transactions.table");
   const locale = useLocale();
-  const list = useTransactionList(rows, categories, linkedDetail);
+  const list = useTransactionList(rows, categories, linkedDetail, agreements);
   const { selected } = list;
 
   return (

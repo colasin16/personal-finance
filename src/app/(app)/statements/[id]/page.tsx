@@ -8,6 +8,7 @@ import { statements } from "@/lib/db/schema";
 import type { StatementIssue } from "@/lib/domain/validation";
 import { formatDate } from "@/lib/labels";
 import { formatMoney } from "@/lib/money";
+import { listCategoryAgreements } from "@/lib/agreements";
 import { getCategories, getVisibleAccounts, listTransactions } from "@/lib/queries";
 import { requireContext } from "@/lib/server/auth";
 import { amountsHidden } from "@/lib/server/privacy";
@@ -40,9 +41,10 @@ export default async function StatementPage({ params }: { params: Promise<{ id: 
   if (!statement || !account) notFound();
   const [t, locale, hidden] = await Promise.all([getTranslations("statements"), getLocale(), amountsHidden()]);
 
-  const [cats, { rows }] = await Promise.all([
+  const [cats, { rows }, agreements] = await Promise.all([
     getCategories(db, household.id, locale),
     listTransactions(db, household.id, accounts.map((a) => a.id), { accountId: account.id, statementId: statement.id, pageSize: 2000 }),
+    listCategoryAgreements(db, household.id),
   ]);
   const all = rows;
   // Flagged rows first (Summ-style "needs your attention"), then chronological.
@@ -153,6 +155,7 @@ export default async function StatementPage({ params }: { params: Promise<{ id: 
         showAccount={false}
         showBalance
         emptyMessage={t("empty")}
+        agreements={agreements}
       />
     </>
   );

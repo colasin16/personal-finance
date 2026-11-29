@@ -303,6 +303,28 @@ export const budgets = pgTable(
 );
 
 /**
+ * Spending agreements the household makes together ("Magic once a month, as Leisure"), optionally tied to a category
+ * so they show up next to its budget and transactions. Every member can create, edit and delete any agreement.
+ */
+export const agreements = pgTable(
+  "agreements",
+  {
+    id: id(),
+    householdId: uuid("household_id")
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    body: text("body").notNull().default(""),
+    categoryId: uuid("category_id").references(() => categories.id, { onDelete: "set null" }),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("agreements_household_idx").on(t.householdId)],
+);
+
+/**
  * A consent to read accounts at one bank through an open banking provider (see OPEN_BANKING.md). Only its creator
  * can sync, reconnect or disconnect it. Provider ids are encrypted at rest.
  */

@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { suggestBudget } from "@/lib/domain/budgets";
 import { formatMoney, parseAmount } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { AgreementCallout, type AgreementSummary } from "@/components/agreements/agreement-callout";
 import { Money } from "@/components/money";
 import { useAmountsVisibility } from "@/components/privacy/amounts-visibility";
 import { CATEGORY_TEXT, CategoryIcon, categoryTint } from "@/components/transactions/category-label";
@@ -55,6 +56,7 @@ export function CategoryBadge({ icon, color, className }: { icon: string | null;
 
 export function BudgetEditor({
   category,
+  agreements = [],
   monthLabel,
   averageMonths,
   transactionsHref,
@@ -62,6 +64,8 @@ export function BudgetEditor({
   onSave,
 }: {
   category: BudgetCategory | null;
+  /** Agreements about this category. */
+  agreements?: AgreementSummary[];
   monthLabel: string;
   averageMonths: number;
   transactionsHref: (categoryId: string) => string;
@@ -81,6 +85,7 @@ export function BudgetEditor({
                 <DialogDescription className="first-letter:uppercase">{t("description", { month: monthLabel })}</DialogDescription>
               </div>
             </DialogHeader>
+            <AgreementCallout agreements={agreements} />
             {/* Keyed so the form starts fresh for each category. */}
             <EditorForm key={category.id} category={category} monthLabel={monthLabel} averageMonths={averageMonths} transactionsHref={transactionsHref} onSave={onSave} onCancel={() => onOpenChange(false)} />
           </>

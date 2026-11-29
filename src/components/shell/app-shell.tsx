@@ -8,6 +8,7 @@ import {
   ArrowLeftRight,
   CircleAlert,
   FileUp,
+  Handshake,
   House,
   Landmark,
   LogOut,
@@ -59,6 +60,7 @@ const NAV = [
   { href: "/import", key: "import", icon: FileUp },
   { href: "/transactions", key: "transactions", icon: ArrowLeftRight },
   { href: "/budgets", key: "budgets", icon: PiggyBank },
+  { href: "/agreements", key: "agreements", icon: Handshake },
   { href: "/issues", key: "issues", icon: CircleAlert },
   { href: "/settings", key: "settings", icon: Settings },
 ] as const;

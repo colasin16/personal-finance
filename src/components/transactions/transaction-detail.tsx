@@ -26,6 +26,7 @@ import {
 } from "@/lib/actions/transactions";
 import { format } from "date-fns";
 import { formatDate, isCategorizedBy } from "@/lib/labels";
+import { AgreementCallout, type AgreementSummary } from "@/components/agreements/agreement-callout";
 import { AccountRef } from "@/components/accounts/account-ref";
 import { Money } from "@/components/money";
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +55,7 @@ export function TransactionDetail({
   tx,
   category,
   categories,
+  agreements = [],
   onClose,
   onCreateRule,
   onPrevious,
@@ -62,6 +64,8 @@ export function TransactionDetail({
   tx: TxItem;
   category?: CategoryOption;
   categories: CategoryOption[];
+  /** Agreements about the transaction's category. */
+  agreements?: AgreementSummary[];
   onClose: () => void;
   onCreateRule: () => void;
   /** Omitted at the start/end of the list; the arrows are hidden when both are omitted. */
@@ -181,6 +185,7 @@ export function TransactionDetail({
               )}
             </span>
           </div>
+          <AgreementCallout agreements={agreements} />
           {linking && (
             <LinkTransferPicker
               transactionId={tx.id}
