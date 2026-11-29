@@ -15,6 +15,7 @@
   "collapseSidebar": "Contraer menú lateral",
   "expandSidebar": "Expandir menú lateral",
   "signOut": "Cerrar sesión",
+  "profile": "Perfil",
   "offlineMode": "{count, plural, one {Modo sin conexión · # servicio simulado} other {Modo sin conexión · # servicios simulados}}",
   "allLive": "Todos los servicios conectados",
   "serviceAdapters": "Adaptadores de servicios",

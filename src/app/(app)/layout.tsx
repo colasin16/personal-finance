@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { avatarUrl } from "@/lib/avatars";
 import { getMembers } from "@/lib/households";
 import { getIssues } from "@/lib/queries";
 import { requireContext } from "@/lib/server/auth";
@@ -16,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <AppShell
         user={{ id: user.id, displayName: user.displayName, email: user.email }}
         household={{ name: household.name }}
-        members={members}
+        members={members.map((m) => ({ id: m.id, displayName: m.displayName, avatarUrl: avatarUrl(m) }))}
         issuesCount={issues.total}
         modes={serviceModes()}
         sidebar={parseSidebarState(cookieStore.get(SIDEBAR_COOKIE)?.value)}

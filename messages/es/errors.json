@@ -35,6 +35,8 @@
   "owner_only": "Solo el propietario del hogar puede hacer esto.",
   "category_not_budgetable": "Solo las categorías de gasto pueden tener presupuesto.",
   "agreement_not_found": "Ese acuerdo ya no existe.",
+  "avatar_invalid": "Elige una imagen JPEG, PNG o WebP.",
+  "avatar_too_large": "La imagen es demasiado grande. Prueba con otra más pequeña.",
   "bank_connection_not_found": "No se encontró la conexión bancaria.",
   "bank_connection_not_yours": "Solo quien conectó este banco puede modificarlo.",
   "bank_not_supported": "Este banco no está disponible para la sincronización.",
