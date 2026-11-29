@@ -31,6 +31,7 @@ function AccountCardSkeleton() {
 
 export default function AccountsLoading() {
   const t = useTranslations("accounts");
+  const tb = useTranslations("bankSync");
   return (
     <LoadingPage>
       <PageHeader title={t("title")} description={t("description")} />
@@ -48,6 +49,28 @@ export default function AccountsLoading() {
         <Button variant="outline" disabled>
           <Plus /> {t("addAccount")}
         </Button>
+        <section className="space-y-3">
+          <div className="space-y-1">
+            <h2 className="font-semibold">{tb("title")}</h2>
+            <p className="text-sm text-muted-foreground">{tb("description")}</p>
+          </div>
+          <div className="rounded-lg border">
+            <div className="flex items-start gap-3 p-3">
+              <Skeleton className="size-8 rounded-md" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-3 w-64 max-w-full" />
+              </div>
+              <Skeleton className="hidden h-7 w-28 sm:block" />
+            </div>
+            {[0, 1].map((i) => (
+              <div key={i} className="flex justify-between gap-3 border-t px-3 py-2.5">
+                <Skeleton className="h-4 w-44" />
+                <Skeleton className="h-3 w-32" />
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </LoadingPage>
   );

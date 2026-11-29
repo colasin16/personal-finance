@@ -53,7 +53,7 @@ export function BankSyncStatus({ status, problemsOnly = false, className }: { st
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           <span>
             {problems.join(" ")}{" "}
-            <Link href="/settings/bank-connections" className="font-medium underline-offset-4 hover:underline">
+            <Link href="/accounts" className="font-medium underline-offset-4 hover:underline">
               {t("banner.action")}
             </Link>
           </span>

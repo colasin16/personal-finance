@@ -125,8 +125,5 @@
       "enableBanking": "Enable Banking",
       "mockBank": "Banco simulado (sin conexión)"
     }
-  },
-  "bankConnections": {
-    "title": "Conexiones bancarias"
   }
 }

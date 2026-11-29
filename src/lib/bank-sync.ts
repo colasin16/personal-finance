@@ -38,7 +38,7 @@ import { BankSyncError, getBankSyncProvider, type BankSyncProvider } from "@/lib
 
 /** How long a user has to approve access at their bank before the callback is rejected. */
 const STATE_TTL_MS = 30 * 60_000;
-export const BANK_CONNECTIONS_PATH = "/settings/bank-connections";
+export const BANK_CONNECTIONS_PATH = "/accounts";
 export const BANK_CALLBACK_PATH = "/api/bank-sync/callback";
 
 const sessionContext = (connectionId: string) => `bank-session:${connectionId}`;

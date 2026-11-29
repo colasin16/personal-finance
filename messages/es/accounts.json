@@ -8,7 +8,8 @@
     "restore": "Restaurar",
     "balanceOn": "Saldo a {date}",
     "noStatements": "Aún no hay extractos",
-    "noIban": "Sin IBAN: los extractos se asignan a mano"
+    "noIban": "Sin IBAN: los extractos se asignan a mano",
+    "bankSync": "Sincronizada con el banco"
   },
   "toasts": { "archived": "Cuenta archivada", "restored": "Cuenta restaurada", "updated": "Cuenta actualizada", "added": "Cuenta añadida" },
   "empty": {

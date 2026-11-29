@@ -125,8 +125,5 @@
       "enableBanking": "Enable Banking",
       "mockBank": "Mock bank (offline)"
     }
-  },
-  "bankConnections": {
-    "title": "Bank connections"
   }
 }

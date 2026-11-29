@@ -21,7 +21,7 @@ import { appOrigin } from "@/lib/server/origin";
 import { and, eq } from "drizzle-orm";
 import { fail, ok, type ActionResult } from "./result";
 
-const SYNCED_PATHS = ["/budgets", "/dashboard", "/transactions", "/issues", "/accounts", BANK_CONNECTIONS_PATH];
+const SYNCED_PATHS = ["/budgets", "/dashboard", "/transactions", "/issues", BANK_CONNECTIONS_PATH];
 const revalidateSynced = () => SYNCED_PATHS.forEach((p) => revalidatePath(p));
 
 export type ProviderBankOption = { name: string; country: string; beta: boolean; bankId: string; color: string };

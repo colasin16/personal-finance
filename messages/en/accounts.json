@@ -8,7 +8,8 @@
     "restore": "Restore",
     "balanceOn": "Balance on {date}",
     "noStatements": "No statements yet",
-    "noIban": "No IBAN — statements need manual matching"
+    "noIban": "No IBAN — statements need manual matching",
+    "bankSync": "Bank sync"
   },
   "toasts": { "archived": "Account archived", "restored": "Account restored", "updated": "Account updated", "added": "Account added" },
   "empty": {

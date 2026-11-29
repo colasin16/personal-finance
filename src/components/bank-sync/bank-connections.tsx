@@ -40,7 +40,7 @@ export type ConnectionItem = {
   }[];
 };
 
-/** Settings → Bank connections: connect, set up, sync, reconnect and disconnect banks. */
+/** Accounts → Bank connections: connect, set up, sync, reconnect and disconnect banks. */
 export function BankConnections({
   connections,
   accounts,

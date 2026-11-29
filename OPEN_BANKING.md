@@ -10,7 +10,7 @@ Where things live:
 - Provider adapter: `src/lib/services/bank-sync/` (`enable-banking.ts`, `mock.ts`).
 - Pure rules (mapping, fingerprints, dates, reminders, cutover): `src/lib/domain/bank-sync.ts`.
 - Engine and queries: `src/lib/bank-sync.ts`. Server actions: `src/lib/actions/bank-sync.ts`.
-- Routes: `/api/bank-sync/callback`, `/api/cron/bank-sync`. UI: **Settings → Bank connections** (`src/components/bank-sync/`), plus the status line and banner on `/budgets` and `/dashboard`.
+- Routes: `/api/bank-sync/callback`, `/api/cron/bank-sync`. UI: the **Bank connections** section of `/accounts` (`src/components/bank-sync/`), plus the status line and banner on `/budgets` and `/dashboard`.
 - Tests: `tests/bank-sync.test.ts` and the "bank sync" block in `tests/domain.test.ts`.
 
 Differences from the plan below:
@@ -36,7 +36,7 @@ Differences from the plan below:
 
 ## How it works for users
 
-1. In **Settings → Bank connections**, choose **Connect a bank**, then choose the bank.
+1. On the **Accounts** page, under **Bank connections**, choose **Connect a bank**, then choose the bank.
 2. The user is redirected to the bank's site or app, logs in and approves (SCA). The bank's consent screen lets them pick the accounts to share.
 3. The user is redirected back to the app, which lists the shared accounts. Each one is matched to an existing account by IBAN, or the user picks or creates one.
 4. The app sets a start date for each account:
@@ -118,7 +118,7 @@ Each partner connects the banks they hold. A joint account shared by both partne
 
 ### 3. Connect flow
 
-- **Routes and screens.** `Settings → Bank connections` lists connections, their status and expiry, the last sync, and the Sync now, Reconnect and Disconnect actions. Connecting works like this:
+- **Routes and screens.** The **Bank connections** section of `/accounts` lists connections, their status and expiry, the last sync, and the Sync now, Reconnect and Disconnect actions. Connecting works like this:
   1. A server action creates a signed `state` (household, user, nonce, expiry) and calls `startAuth`.
   2. The browser is redirected to the bank.
   3. `GET /api/bank-sync/callback?code&state` checks `state`, calls `createSession` and stores the connection and its accounts. It then goes to an account-mapping step.

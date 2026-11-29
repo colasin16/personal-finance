@@ -92,7 +92,7 @@ export function SetupAccountsDialog({
       }
       toast.success(t("setup.done", { count: result.data.inserted }));
       onOpenChange(false);
-      router.replace("/settings/bank-connections", { scroll: false });
+      router.replace("/accounts", { scroll: false });
       router.refresh();
     });
 

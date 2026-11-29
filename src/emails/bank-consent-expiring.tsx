@@ -8,7 +8,7 @@ export type BankConsentExpiringEmailProps = {
   bankName: string;
   /** Whole days until bank access ends (14 or 3). */
   days: number;
-  /** Settings → Bank connections, where the user reconnects. */
+  /** The Accounts page, where the user reconnects. */
   url: string;
   email: string;
 };
@@ -52,6 +52,6 @@ BankConsentExpiringEmail.PreviewProps = {
   locale: "en",
   bankName: "BBVA",
   days: 14,
-  url: "http://localhost:3000/settings/bank-connections",
+  url: "http://localhost:3000/accounts",
   email: "alex@example.com",
 } satisfies BankConsentExpiringEmailProps;

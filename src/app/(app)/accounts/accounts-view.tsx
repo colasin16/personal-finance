@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import {
   Archive,
   ArchiveRestore,
@@ -9,6 +9,7 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
+  RefreshCw,
   Users,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -56,13 +57,20 @@ export function AccountsView({
   banks,
   members,
   currentUserId,
+  syncedAccountIds,
+  bankConnections,
 }: {
   accounts: AccountItem[];
   banks: BankOption[];
   members: MemberOption[];
   currentUserId: string;
+  /** Accounts an active bank connection feeds. */
+  syncedAccountIds: string[];
+  /** The bank connections manager, rendered in its own section. */
+  bankConnections: ReactNode;
 }) {
   const t = useTranslations("accounts");
+  const tb = useTranslations("bankSync");
   const tc = useTranslations("common");
   const locale = useLocale();
   const [dialog, setDialog] = useState<{
@@ -188,6 +196,11 @@ export function AccountsView({
                 .join(" · ")}
             </Badge>
           )}
+          {syncedAccountIds.includes(a.id) && (
+            <Badge variant="outline" className="gap-1">
+              <RefreshCw className="size-3" /> {t("card.bankSync")}
+            </Badge>
+          )}
           {a.isPrivate && (
             <Badge variant="outline" className="gap-1">
               <Lock className="size-3" /> {tc("private")}
@@ -232,6 +245,16 @@ export function AccountsView({
           <Plus /> {t("addAccount")}
         </Button>
       )}
+
+      <section className="space-y-3" aria-labelledby="bank-connections">
+        <div className="space-y-1">
+          <h2 id="bank-connections" className="font-semibold">
+            {tb("title")}
+          </h2>
+          <p className="text-sm text-muted-foreground">{tb("description")}</p>
+        </div>
+        {bankConnections}
+      </section>
 
       {archived.length > 0 && (
         <section className="space-y-3">

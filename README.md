@@ -38,7 +38,7 @@ Production also requires `DATA_ENCRYPTION_KEY` (`openssl rand -base64 32`). Stat
 
 ### Bank sync
 
-**Settings → Bank connections** links banks through Enable Banking (PSD2, read-only). A Vercel cron (`vercel.json`, daily at 05:00 UTC) calls `GET /api/cron/bank-sync`, which syncs every active connection and emails consent-expiry reminders. In production it requires `CRON_SECRET` (Vercel sends it as a bearer token). Locally, open `http://localhost:3000/api/cron/bank-sync` to run it by hand. Bank sync only adds transactions after each account's PDF coverage and never changes existing ones. Details in [`OPEN_BANKING.md`](OPEN_BANKING.md).
+The **Bank connections** section of the Accounts page links banks through Enable Banking (PSD2, read-only). A Vercel cron (`vercel.json`, daily at 05:00 UTC) calls `GET /api/cron/bank-sync`, which syncs every active connection and emails consent-expiry reminders. In production it requires `CRON_SECRET` (Vercel sends it as a bearer token). Locally, open `http://localhost:3000/api/cron/bank-sync` to run it by hand. Bank sync only adds transactions after each account's PDF coverage and never changes existing ones. Details in [`OPEN_BANKING.md`](OPEN_BANKING.md).
 
 ### Supabase Auth setup
 

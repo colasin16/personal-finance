@@ -6,7 +6,7 @@ import { SAMPLE_ACCOUNTS } from "@/lib/dev/sample-statements";
 import { BankSyncError, type BankSyncProvider, type ProviderAccount } from "./types";
 
 /** Path of the fake consent screen (served by the app) the mock sends users to instead of a bank. */
-export const MOCK_CONSENT_PATH = "/settings/bank-connections/mock-consent";
+export const MOCK_CONSENT_PATH = "/accounts/mock-consent";
 
 const MERCHANTS: { name: string; text: string; min: number; max: number }[] = [
   { name: "MERCADONA", text: "COMPRA TARJ. MERCADONA", min: 1_500, max: 9_000 },
