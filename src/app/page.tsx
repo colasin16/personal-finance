@@ -46,8 +46,8 @@ export default async function Home() {
   const otherBanks = banks.filter((b) => !SUPPORTED_BANK_IDS.has(b.id));
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur">
+    <div className="flex min-h-screen flex-col">
+      <header className="sticky top-0 z-10 border-b bg-background/70 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6">
           <Logo className="mr-auto" textClassName="hidden sm:inline" />
           <LanguageSwitch />
@@ -64,11 +64,14 @@ export default async function Home() {
       <main className="flex-1">
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-24">
           <div className="space-y-6">
-            <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">{t("hero.eyebrow")}</p>
+            <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm font-medium text-primary">
+              <span className="size-1.5 rounded-full bg-brand-gradient" />
+              {t("hero.eyebrow")}
+            </p>
             <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">{t("hero.title")}</h1>
             <p className="max-w-xl text-lg text-pretty text-muted-foreground">{t("hero.description")}</p>
             <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg">
+              <Button asChild size="lg" variant="brand">
                 <Link href="/login">
                   {t("hero.cta")}
                   <ArrowRight />
@@ -112,7 +115,7 @@ export default async function Home() {
             {STEPS.map(({ key, icon: Icon }, i) => (
               <li key={key} className="rounded-2xl border bg-card p-6">
                 <div className="flex items-center gap-3">
-                  <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-[0_4px_14px_-4px_color-mix(in_oklch,var(--brand-via)_70%,transparent)]">
                     <Icon className="size-5" />
                   </span>
                   <span className="text-sm font-medium text-muted-foreground">{i + 1}</span>
@@ -128,7 +131,7 @@ export default async function Home() {
           <div className="grid gap-10 md:grid-cols-3">
             {FEATURES.map(({ key, icon: Icon }) => (
               <div key={key}>
-                <Icon className="size-6 text-emerald-600" />
+                <Icon className="size-6 text-primary" />
                 <h3 className="mt-4 text-xl font-semibold">{t(`features.${key}.title`)}</h3>
                 <p className="mt-2 text-muted-foreground">{t(`features.${key}.description`)}</p>
               </div>
@@ -136,7 +139,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="border-y border-zinc-800 bg-zinc-950 text-zinc-50">
+        <section className="border-y border-white/10 bg-[#0d0a1a] text-zinc-50 dark:bg-black/30">
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <div className="max-w-2xl">
               <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("security.title")}</h2>
@@ -145,7 +148,7 @@ export default async function Home() {
             <ul className="mt-12 grid gap-8 md:grid-cols-3">
               {SECURITY.map(({ key, icon: Icon }) => (
                 <li key={key}>
-                  <Icon className="size-6 text-emerald-400" />
+                  <Icon className="size-6 text-[#a78bfa]" />
                   <h3 className="mt-4 text-lg font-semibold">{t(`security.items.${key}.title`)}</h3>
                   <p className="mt-2 text-zinc-400">{t(`security.items.${key}.description`)}</p>
                 </li>
@@ -157,7 +160,7 @@ export default async function Home() {
         <section className="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6">
           <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{t("finalCta.title")}</h2>
           <p className="mt-3 text-muted-foreground">{t("finalCta.description")}</p>
-          <Button asChild size="lg" className="mt-8">
+          <Button asChild size="lg" variant="brand" className="mt-8">
             <Link href="/login">
               {t("finalCta.cta")}
               <ArrowRight />

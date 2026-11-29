@@ -131,14 +131,14 @@ function NetWorthChart({
 }
 
 const PALETTE = [
-  "#6366f1",
-  "#f97316",
-  "#0ea5e9",
-  "#22c55e",
-  "#ec4899",
-  "#eab308",
-  "#14b8a6",
-  "#8b5cf6",
+  "#a78bfa",
+  "#60a5fa",
+  "#f472b6",
+  "#fbbf24",
+  "#2dd4bf",
+  "#fb923c",
+  "#818cf8",
+  "#4ade80",
 ];
 
 type CashFlowMonth = { time: string; income: number; expenses: number; net: number };

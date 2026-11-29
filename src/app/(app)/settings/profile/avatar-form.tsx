@@ -69,7 +69,7 @@ export function AvatarForm({ user }: { user: { id: string; displayName: string; 
         name={user.displayName}
         avatarUrl={preview ?? user.avatarUrl}
         size="xl"
-        fallbackClassName="bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+        fallbackClassName="bg-primary/15 font-medium text-primary"
       />
       <div className="min-w-0 space-y-2">
         <div>

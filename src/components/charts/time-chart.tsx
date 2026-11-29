@@ -80,11 +80,11 @@ export function TimeChart({
       autoSize: true,
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
-        textColor: dark ? "#a1a1aa" : "#71717a",
+        textColor: dark ? "#a5a1b8" : "#716c86",
         fontFamily: "var(--font-sans), ui-sans-serif, system-ui",
         attributionLogo: true,
       },
-      grid: { vertLines: { visible: false }, horzLines: { color: dark ? "#27272a" : "#f1f1f4" } },
+      grid: { vertLines: { visible: false }, horzLines: { color: dark ? "#2a2540" : "#ecebf3" } },
       rightPriceScale: { borderVisible: false, minimumWidth: 64, scaleMargins: { top: 0.15, bottom: 0.1 } },
       timeScale: {
         borderVisible: false,
@@ -100,8 +100,8 @@ export function TimeChart({
       },
       crosshair: {
         mode: CrosshairMode.Magnet,
-        vertLine: { labelBackgroundColor: dark ? "#3f3f46" : "#18181b" },
-        horzLine: { labelBackgroundColor: dark ? "#3f3f46" : "#18181b" },
+        vertLine: { labelBackgroundColor: dark ? "#3d3658" : "#1d1930" },
+        horzLine: { labelBackgroundColor: dark ? "#3d3658" : "#1d1930" },
       },
       handleScroll: false,
       handleScale: false,

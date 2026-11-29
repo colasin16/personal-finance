@@ -13,7 +13,9 @@ export function AuthPage({ children }: { children: React.ReactNode }) {
         <ThemeToggle />
       </div>
       <Logo className="text-lg" />
-      <Card className="w-full max-w-sm">{children}</Card>
+      <div className="w-full max-w-sm rounded-[calc(var(--radius-xl)+1px)] bg-brand-gradient p-px shadow-[0_12px_40px_-16px_color-mix(in_oklch,var(--brand-via)_60%,transparent)]">
+        <Card className="ring-0">{children}</Card>
+      </div>
       <LegalLinks />
     </main>
   );

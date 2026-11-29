@@ -109,9 +109,9 @@ export function UploadProvider({ children }: { children: React.ReactNode }) {
     <UploadContext.Provider value={{ upload, uploading }}>
       {children}
       {dragging && (
-        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-emerald-600/10 backdrop-blur-[2px]">
-          <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-emerald-500 bg-background px-12 py-10 shadow-xl">
-            <FileUp className="size-10 text-emerald-600" />
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-primary/10 backdrop-blur-[2px]">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-primary bg-background px-12 py-10 shadow-xl shadow-primary/20">
+            <FileUp className="size-10 text-primary" />
             <p className="text-lg font-medium">{t("overlayTitle")}</p>
             <p className="text-sm text-muted-foreground">{t("overlayHint")}</p>
           </div>

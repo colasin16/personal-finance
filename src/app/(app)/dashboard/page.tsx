@@ -62,7 +62,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <Button asChild variant="outline">
                 <Link href="/accounts">{t("empty.addAccounts")}</Link>
               </Button>
-              <Button asChild className="bg-emerald-600 hover:bg-emerald-700">
+              <Button asChild variant="brand">
                 <Link href="/import">{t("empty.upload")}</Link>
               </Button>
             </div>

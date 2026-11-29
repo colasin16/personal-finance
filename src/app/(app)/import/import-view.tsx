@@ -148,10 +148,10 @@ export function ImportView({
         }}
         className={cn(
           "flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed bg-background px-6 py-12 text-center transition-colors",
-          over ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30" : "border-muted-foreground/25",
+          over ? "border-primary bg-primary/5" : "border-muted-foreground/25",
         )}
       >
-        <div className="flex size-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+        <div className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
           {uploading ? <Loader2 className="size-7 animate-spin" /> : <FileUp className="size-7" />}
         </div>
         <div>
@@ -159,7 +159,7 @@ export function ImportView({
           <p className="text-sm text-muted-foreground">{t("dropzone.hint")}</p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <Button onClick={() => pick(null)} disabled={uploading} className="bg-emerald-600 hover:bg-emerald-700">
+          <Button onClick={() => pick(null)} disabled={uploading} variant="brand">
             {t("dropzone.chooseFiles")}
           </Button>
           <Select value={target} onValueChange={setTarget}>
