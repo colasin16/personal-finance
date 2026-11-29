@@ -1,5 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#13233B"/><stop offset="1" stop-color="#0A1220"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><g fill="none" stroke-linecap="round" stroke-width="30">
-<path d="M104 152 C210 152 222 256 300 256" stroke="#5EEAD4"/>
-<path d="M104 256 L300 256" stroke="#38BDF8"/>
-<path d="M104 360 C210 360 222 256 300 256" stroke="#A78BFA"/>
-<path d="M300 256 L404 256" stroke="#FFFFFF" stroke-width="52"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#60A5FA"/>
+      <stop offset=".52" stop-color="#A78BFA"/>
+      <stop offset="1" stop-color="#F472B6"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#2E1F52"/>
+      <stop offset="1" stop-color="#110C21"/>
+    </linearGradient>
+    <linearGradient id="edge" x1=".15" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".55" stop-color="#EDE9FE"/>
+      <stop offset="1" stop-color="#93C5FD"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".46" r=".5">
+      <stop offset="0" stop-color="#A78BFA" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#A78BFA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- keycap skirt + top face -->
+  <rect x="18" y="18" width="476" height="476" rx="112" fill="#090713" stroke="url(#rim)" stroke-width="20"/>
+  <rect x="56" y="48" width="400" height="364" rx="80" fill="url(#cap)"/>
+  <path d="M136 58h240a70 70 0 0 1 70 70" fill="none" stroke="#FFF" stroke-opacity=".22" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="256" cy="232" r="168" fill="url(#glow)"/>
+  <!-- card peeking out of the wallet -->
+  <rect x="150" y="112" width="220" height="132" rx="22" fill="url(#rim)" transform="rotate(-9 260 178)"/>
+  <rect x="160" y="146" width="200" height="18" fill="#110C21" fill-opacity=".55" transform="rotate(-9 260 178)"/>
+  <!-- wallet body -->
+  <rect x="104" y="180" width="292" height="188" rx="40" fill="#160F2C" stroke="url(#edge)" stroke-width="22"/>
+  <!-- clasp -->
+  <rect x="300" y="240" width="122" height="70" rx="35" fill="#090713" stroke="url(#edge)" stroke-width="20"/>
+  <circle cx="342" cy="275" r="15" fill="#FDE68A"/>
+  <!-- pixel sparks -->
+  <rect x="392" y="80" width="28" height="28" rx="5" fill="#60A5FA"/>
+  <rect x="70" y="112" width="20" height="20" rx="4" fill="#FDE68A"/>
+  <rect x="70" y="370" width="26" height="26" rx="5" fill="#F472B6"/>
+</svg>

@@ -133,11 +133,11 @@ export function AppShell({ user, household, members, issuesCount, modes, sidebar
               onClick={() => setOpen(false)}
               aria-label={rail ? label : undefined}
               className={cn(
-                "relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground rail:justify-center rail:px-0",
-                active && "bg-muted text-foreground",
+                "relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground rail:justify-center rail:px-0",
+                active && "bg-primary/10 text-foreground dark:bg-primary/15",
               )}
             >
-              <Icon className="size-4 shrink-0" />
+              <Icon className={cn("size-4 shrink-0", active && "text-primary")} />
               <span className="truncate rail:sr-only">{label}</span>
               {showCount && (
                 <Badge className="ml-auto h-5 min-w-5 rounded-full bg-amber-500 px-1.5 text-white hover:bg-amber-500 rail:absolute rail:top-0.5 rail:right-1 rail:h-4 rail:min-w-4 rail:px-1 rail:text-[10px]">
@@ -185,7 +185,7 @@ export function AppShell({ user, household, members, issuesCount, modes, sidebar
       <div className="flex min-h-screen" data-sidebar={sidebar}>
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 z-40 flex w-64 flex-col gap-6 overflow-x-hidden border-r bg-background p-4 transition-[translate,width] md:translate-x-0 rail:w-16 rail:px-2",
+            "fixed inset-y-0 left-0 z-40 flex w-64 flex-col gap-6 overflow-x-hidden border-r bg-sidebar p-4 backdrop-blur-xl transition-[translate,width] md:translate-x-0 rail:w-16 rail:px-2",
             open ? "translate-x-0" : "-translate-x-full",
           )}
         >
@@ -198,7 +198,7 @@ export function AppShell({ user, household, members, issuesCount, modes, sidebar
             </Button>
           </div>
           <RailTooltip label={t("uploadStatements")} enabled={rail}>
-            <Button asChild className="bg-emerald-600 hover:bg-emerald-700 rail:px-0">
+            <Button asChild variant="brand" className="rail:px-0">
               <Link href="/import" onClick={() => setOpen(false)} aria-label={rail ? t("uploadStatements") : undefined}>
                 <Upload /> <span className="rail:sr-only">{t("uploadStatements")}</span>
               </Link>
@@ -207,10 +207,10 @@ export function AppShell({ user, household, members, issuesCount, modes, sidebar
           {nav}
           {modeInfo}
         </aside>
-        {open && <div className="fixed inset-0 z-30 bg-black/20 md:hidden" onClick={() => setOpen(false)} />}
+        {open && <div className="fixed inset-0 z-30 bg-black/30 backdrop-blur-sm md:hidden" onClick={() => setOpen(false)} />}
 
         <div className="flex min-w-0 flex-1 flex-col transition-[padding] md:pl-64 rail:pl-16">
-          <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur md:px-8">
+          <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/70 px-4 backdrop-blur-xl md:px-8">
             <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setOpen(true)} aria-label={t("openMenu")}>
               <Menu />
             </Button>
@@ -242,7 +242,7 @@ export function AppShell({ user, household, members, issuesCount, modes, sidebar
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="gap-2 px-2">
                     <Avatar className="size-7">
-                      <AvatarFallback className="bg-emerald-100 text-xs text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{initials(user.displayName)}</AvatarFallback>
+                      <AvatarFallback className="bg-primary/15 text-xs font-medium text-primary">{initials(user.displayName)}</AvatarFallback>
                     </Avatar>
                     <span className="hidden text-sm sm:inline">{user.displayName}</span>
                   </Button>

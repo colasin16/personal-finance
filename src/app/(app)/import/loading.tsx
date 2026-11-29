@@ -21,7 +21,7 @@ export default function ImportLoading() {
             <p className="text-sm text-muted-foreground">{t("dropzone.hint")}</p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <Button tabIndex={-1} aria-disabled className="pointer-events-none bg-emerald-600">
+            <Button tabIndex={-1} aria-disabled variant="brand" className="pointer-events-none">
               {t("dropzone.chooseFiles")}
             </Button>
             <Skeleton className="h-9 w-64" />
