@@ -15,6 +15,7 @@
   "collapseSidebar": "Collapse sidebar",
   "expandSidebar": "Expand sidebar",
   "signOut": "Sign out",
+  "profile": "Profile",
   "offlineMode": "{count, plural, one {Offline mode · # service mocked} other {Offline mode · # services mocked}}",
   "allLive": "All services live",
   "serviceAdapters": "Service adapters",

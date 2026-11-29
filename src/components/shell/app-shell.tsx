@@ -18,11 +18,11 @@ import {
   PiggyBank,
   Settings,
   Upload,
+  UserRound,
   X,
 } from "lucide-react";
 import { signOut } from "@/lib/actions/auth";
 import { Logo } from "@/components/brand/logo";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,11 +43,12 @@ import { AmountsToggle } from "@/components/privacy/amounts-visibility";
 import type { ServiceMode } from "@/lib/services/modes";
 import { SIDEBAR_COOKIE, type SidebarState } from "./sidebar-state";
 import { UploadProvider } from "./upload-provider";
+import { MembersProvider, UserAvatar, type MemberProfile } from "@/components/users/user-avatar";
 
 type Props = {
   user: { id: string; displayName: string; email: string };
   household: { name: string };
-  members: { id: string; displayName: string }[];
+  members: MemberProfile[];
   issuesCount: number;
   modes: ServiceMode[];
   sidebar: SidebarState;
@@ -95,14 +96,6 @@ function RailTooltip({ label, enabled, children }: { label: string; enabled: boo
     </Tooltip>
   );
 }
-
-export const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .map((p) => p[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
 export function AppShell({ user, household, members, issuesCount, modes, sidebar: initialSidebar, children }: Props) {
   const pathname = usePathname();
@@ -181,6 +174,7 @@ export function AppShell({ user, household, members, issuesCount, modes, sidebar
   );
 
   return (
+    <MembersProvider members={members}>
     <UploadProvider>
       <div className="flex min-h-screen" data-sidebar={sidebar}>
         <aside
@@ -228,9 +222,7 @@ export function AppShell({ user, household, members, issuesCount, modes, sidebar
               <span className="truncate font-medium">{household.name}</span>
               <div className="flex -space-x-2">
                 {members.map((m) => (
-                  <Avatar key={m.id} className="size-6 border-2 border-background" title={m.displayName}>
-                    <AvatarFallback className="text-[10px]">{initials(m.displayName)}</AvatarFallback>
-                  </Avatar>
+                  <UserAvatar key={m.id} userId={m.id} name={m.displayName} className="size-6 border-2 border-background text-[10px]" />
                 ))}
               </div>
             </div>
@@ -241,9 +233,11 @@ export function AppShell({ user, household, members, issuesCount, modes, sidebar
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="gap-2 px-2">
-                    <Avatar className="size-7">
-                      <AvatarFallback className="bg-emerald-100 text-xs text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{initials(user.displayName)}</AvatarFallback>
-                    </Avatar>
+                    <UserAvatar
+                      userId={user.id}
+                      name={user.displayName}
+                      fallbackClassName="bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                    />
                     <span className="hidden text-sm sm:inline">{user.displayName}</span>
                   </Button>
                 </DropdownMenuTrigger>
@@ -262,6 +256,11 @@ export function AppShell({ user, household, members, issuesCount, modes, sidebar
                     <DropdownMenuSeparator />
                   </DropdownMenuGroup>
                   <DropdownMenuItem asChild>
+                    <Link href="/settings/profile">
+                      <UserRound /> {t("profile")}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
                     <Link href="/settings/household">
                       <Settings /> {t("nav.settings")}
                     </Link>
@@ -277,5 +276,6 @@ export function AppShell({ user, household, members, issuesCount, modes, sidebar
         </div>
       </div>
     </UploadProvider>
+    </MembersProvider>
   );
 }

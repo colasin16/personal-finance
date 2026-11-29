@@ -12,6 +12,7 @@ import { BankLogo } from "@/components/brand/bank-logo";
 import { Money } from "@/components/money";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { UserAvatar } from "@/components/users/user-avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ConnectBankDialog, useStartConnection } from "./connect-dialog";
@@ -194,7 +195,8 @@ function ConnectionCard({
             <span className="font-medium">{c.bankName}</span>
             <StatusBadge connection={c} />
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            <UserAvatar userId={c.createdBy} name={c.ownerName} size="xs" />
             {[
               t("connectedBy", { name: c.ownerName }),
               c.lastSyncedAt ? t("lastSynced", { when: format.relativeTime(c.lastSyncedAt, now) }) : t("neverSynced"),

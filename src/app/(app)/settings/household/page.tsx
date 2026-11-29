@@ -5,6 +5,7 @@ import { householdInvites } from "@/lib/db/schema";
 import { getMembers } from "@/lib/households";
 import { requireContext } from "@/lib/server/auth";
 import { Badge } from "@/components/ui/badge";
+import { UserAvatar } from "@/components/users/user-avatar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { HouseholdNameForm, InviteForm } from "../settings-forms";
 
@@ -36,8 +37,9 @@ export default async function HouseholdSettingsPage() {
           <p className="text-sm font-medium">{t("household.members")}</p>
           <ul className="divide-y rounded-lg border">
             {members.map((m) => (
-              <li key={m.id} className="flex items-center justify-between px-3 py-2 text-sm">
-                <span>
+              <li key={m.id} className="flex items-center gap-3 px-3 py-2 text-sm">
+                <UserAvatar userId={m.id} name={m.displayName} size="lg" />
+                <span className="min-w-0 flex-1">
                   {m.displayName} {m.id === user.id && <span className="text-muted-foreground">{t("household.you")}</span>}
                   <span className="block text-xs text-muted-foreground">{m.email}</span>
                 </span>
